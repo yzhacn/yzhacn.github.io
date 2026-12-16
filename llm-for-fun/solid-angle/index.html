@@ -1,0 +1,1824 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Explore oriented solid angles on the unit sphere, the two triangulations of a square plaquette, and four local checks for lattice topological charge.">
+<link rel="canonical" href="https://yzhacn.github.io/llm-for-fun/solid-angle/">
+<title>自旋立体角与晶格拓扑荷 · LLM for Fun</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:#f6f5f0; --surface:#fffefa; --ink:#21363e; --muted:#526970;
+  --line:#d5ded9; --soft:#ebefeb; --wash:#e8f1ec; --teal:#116f6d;
+  --warn:#aa4224; --alert:#fff1e6; --blue:#245f9c; --green:#08765f;
+  --blue-fill:#4a90de; --green-fill:#20ae8b; --red:#c6533c;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --math:"Cambria Math","STIX Two Math",Georgia,"Times New Roman",serif;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --paper:#172126; --surface:#1e2b31; --ink:#e5eeec; --muted:#aec3c6;
+    --line:#3f5257; --soft:#283940; --wash:#203d3c; --teal:#7ad4c9;
+    --warn:#ffad8b; --alert:#43312a; --blue:#9acbff; --green:#84e2c6;
+    --blue-fill:#579ee9; --green-fill:#24b992; --red:#ff9178;
+  }
+}
+* { box-sizing:border-box }
+body { margin:0; font:16px/1.7 system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Hiragino Sans",sans-serif; background:var(--paper); color:var(--ink); -webkit-font-smoothing:antialiased }
+main { width:min(100%,1220px); margin:auto; padding:0 36px 48px }
+h1,h2,h3,p,figure,dl,dd { margin:0 }
+h1 { font-size:clamp(32px,4.2vw,48px); font-weight:660; line-height:1.22; letter-spacing:-.035em; margin:8px 0 12px; text-wrap:balance }
+h2 { font-size:clamp(23px,2.4vw,29px); font-weight:640; line-height:1.35; letter-spacing:-.025em }
+h3 { font-size:17px; line-height:1.45; font-weight:640 }
+a { color:var(--teal); text-underline-offset:4px; text-decoration:none }
+a:hover { text-decoration:underline }
+i,.math,math { font-family:var(--math) }
+.math { font-size:1.13em; font-variant-numeric:lining-nums }
+sub,sup { font-size:.72em; line-height:0 }
+code,.num { font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:.94em }
+code { overflow-wrap:anywhere }
+small,.small { font-size:13px; line-height:1.6; color:var(--muted) }
+button,select { font:inherit; font-size:14px; line-height:1.4; color:var(--ink); border:1px solid var(--line); background:var(--surface); border-radius:8px; cursor:pointer; padding:8px 13px }
+button:hover,select:hover { background-color:var(--wash); border-color:var(--teal) }
+button[aria-pressed=true] { background:var(--ink); color:var(--surface); border-color:var(--ink) }
+:is(a,button,summary,select,input,canvas):focus-visible { outline:3px solid var(--teal); outline-offset:3px }
+svg { flex:none; vertical-align:middle }
+button svg,.tools svg { stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+button svg { margin-right:4px }
+[hidden] { display:none!important }
+.site-links,.tools,.topbar,nav,.line,.group,.toolbar,.examples,.plot-head,.caption,.verdict,.rule-title,.section-title,.sumline { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.site-links,.topbar,.toolbar,.line,.plot-head,.rule-title,.section-title,.sumline { justify-content:space-between }
+.site-links { font-size:13px; padding-top:17px }
+.site-links a { display:inline-flex; gap:7px; align-items:center }
+.tools { gap:18px }
+.tools label { display:flex; align-items:center; gap:6px; color:var(--muted) }
+.tools select { font-size:13px; padding:6px 9px; min-width:95px }
+header { padding:26px 0 23px }
+.eyebrow,.section-no { font-size:12px; font-weight:680; color:var(--teal); letter-spacing:1.9px; text-transform:uppercase }
+nav { font-size:14px; gap:22px }
+nav a:hover { color:var(--ink) }
+.intro { color:var(--muted); font-size:16px; max-width:66em }
+section { scroll-margin-top:18px }
+section + section { margin-top:46px }
+.studio { border:1px solid var(--line); border-radius:17px; background:var(--surface); overflow:hidden }
+.toolbar { gap:14px; padding:16px 22px; border-bottom:1px solid var(--line) }
+.examples { gap:7px }
+.examples button { font-size:14px }
+.examples button span:first-child { display:inline-block; font:12px var(--mono); opacity:.8; margin-right:6px }
+.group { gap:8px }
+.switch { display:inline-flex; gap:2px; padding:3px; border:1px solid var(--line); border-radius:9px; background:var(--soft) }
+.switch button { font-size:14px; background:none; border:none; border-radius:6px; padding:5px 13px; color:var(--muted); font-weight:590 }
+.switch button[aria-pressed=true] { background:var(--teal); color:var(--surface) }
+.switch button:hover { box-shadow:inset 0 0 0 1px var(--teal) }
+.views { display:grid; grid-template-columns:1fr 1fr }
+.views figure { min-width:0; padding:16px 20px 13px; display:flex; flex-direction:column }
+.views figure + figure { border-left:1px solid var(--line) }
+.plot-head { gap:6px; font-size:15px; font-weight:640 }
+.plot-head .num { font-size:13px; font-weight:480; color:var(--muted); margin-left:4px }
+.quiet { padding:5px 8px; font-size:13px; color:var(--teal); border-color:transparent; background:transparent }
+.quiet svg { width:16px; height:16px; vertical-align:-3px }
+.plot { display:block; width:100%; min-width:0; aspect-ratio:1.42; flex:0 0 auto }
+#lattice { cursor:crosshair; touch-action:pan-y }
+#sphere { cursor:grab; touch-action:none }
+#sphere:active { cursor:grabbing }
+.caption { justify-content:center; gap:8px 16px; text-align:center; line-height:1.5; color:var(--muted); font-size:13px; margin-top:auto; min-height:38px }
+.scale { display:inline-flex; gap:6px; align-items:center }
+.bar { width:88px; background:linear-gradient(90deg,#275eae,#86b6de,#b2beba,#e79478,#bd3627); height:8px; border-radius:9px }
+.legend-button { padding:5px 10px; border:1px solid transparent; font-size:14px; background:transparent; white-space:nowrap }
+.legend-button::before { content:""; display:inline-block; width:10px; height:10px; margin-right:7px; border-radius:3px; background:var(--fill) }
+.first { --fill:var(--blue-fill); --edge:var(--blue) }
+.second { --fill:var(--green-fill); --edge:var(--green) }
+.legend-button[aria-pressed=true] { background:var(--soft); color:var(--ink); border-color:var(--edge) }
+.legend-button:hover { border-color:var(--edge) }
+.legend-button .num { font-size:13px }
+.legend-button .math { margin-right:5px }
+.help-line { display:block; font-size:12.5px; min-height:21px; text-align:center; color:var(--muted); margin-top:2px }
+.lab-bottom { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.42fr); border-top:1px solid var(--line); background:var(--wash) }
+.slider-box { min-width:0; display:flex; flex-direction:column; justify-content:center; gap:10px; padding:13px 22px }
+.slider-box > *, .readout, .probe { min-width:0 }
+.slider-box label { font-size:14px; font-weight:570 }
+.slider-box output { font:600 14px var(--mono); color:var(--teal) }
+.slider-box .line { gap:4px 9px }
+.track { display:flex; gap:8px; align-items:center; margin-top:5px }
+.stops { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:7px }
+.stops button { min-height:31px; padding:4px 10px; font-size:13px; font-variant-numeric:tabular-nums }
+.stops button[aria-pressed=true] { background:var(--teal); border-color:var(--teal) }
+input[type=range] { min-width:40px; flex:1; margin:2px 0; cursor:pointer; accent-color:var(--teal); height:21px }
+.track button { font:13px/1.35 var(--math); padding:4px 7px; white-space:nowrap; border-radius:5px }
+#escape { min-width:30px }
+.readout { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.1fr); align-items:center; gap:10px; padding:16px 21px; border-left:1px solid var(--line) }
+.readout dt { font-size:13px; color:var(--muted); margin-bottom:4px }
+.readout dt.math { font-size:17px; line-height:1.35 }
+.readout dd { font:600 clamp(15px,1.55vw,20px)/1.45 var(--mono); letter-spacing:-.04em; overflow-wrap:anywhere }
+.readout dd:last-child.status { font:620 16px/1.53 system-ui,sans-serif; letter-spacing:0 }
+.probe { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 20px; border-top:1px solid var(--line); padding-top:8px; font:15px/1.35 var(--math) }
+.probe .warn { font-weight:620 }
+.probe .num { font-size:13px }
+.probe > span { white-space:nowrap }
+.view-tools { display:flex; align-items:center; gap:1px }
+.status { color:var(--teal); font-weight:640 }
+.warn,.status[data-hit=true] { color:var(--warn) }
+.verdict { gap:10px; padding:14px 22px; border-top:1px solid var(--line); font-size:14px; line-height:1.66; align-items:baseline }
+.verdict p { flex:1; min-width:min(100%,32ch) }
+.verdict a { font-weight:600; text-decoration:underline; text-underline-offset:4px }
+.verdict strong { color:var(--teal) }
+.verdict[data-hit=true] strong { color:var(--warn) }
+.section-title { align-items:baseline; margin-bottom:14px }
+.section-title .section-no { margin-right:12px; vertical-align:4px }
+.section-title a { font-size:13px }
+.lede { color:var(--muted); font-size:15px; margin:0 0 19px }
+.rules,.two-col { display:grid; grid-template-columns:1fr 1fr; gap:24px 34px }
+.rule { min-width:0; border-top:2px solid var(--teal); padding-top:14px; display:flex; flex-direction:column }
+.rule[data-hit=true] { border-color:var(--warn) }
+.rule-title { gap:6px }
+.rule-title h3 .num { color:var(--teal); margin-right:9px; font-size:14px }
+.rule[data-hit=true] .num { color:var(--warn) }
+.rule-title button { color:var(--teal); font-size:13px; padding:4px 9px; background:transparent }
+.rule-title button:hover { background:var(--wash) }
+.metric { color:var(--muted); font-size:12.5px; margin-top:3px }
+.rule p { font-size:14.5px; margin-bottom:12px }
+.condition { font:1.25em/1.6 var(--math); padding:12px 0; overflow-wrap:anywhere }
+.condition math { font-size:1.05em }
+.evidence { font-size:13px; background:var(--wash); border-radius:7px; padding:9px 13px; margin-top:auto; display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:6px 10px }
+.rule[data-hit=true] .evidence { background:var(--alert) }
+.evidence .math { font-size:16px }
+.evidence .status { font-size:13px }
+.counts { display:grid; grid-template-columns:minmax(245px, .67fr) minmax(0,1.5fr); gap:24px; padding:22px 24px; align-items:center }
+.map-wrap { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px }
+.map { display:grid; grid-template-columns:18px repeat(6,1fr); gap:3px; width:min(100%,248px); align-items:center; text-align:center; font:12px var(--mono); color:var(--muted) }
+.map button { padding:0; aspect-ratio:1; border:0; font:600 14px var(--mono); border-radius:4px; background:var(--wash); color:var(--teal) }
+.map button[data-hit=true] { background:var(--alert); color:var(--warn); box-shadow:inset 0 0 0 1px var(--warn) }
+.map button[aria-pressed=true],.map button:hover { outline:2px solid var(--ink); outline-offset:0; z-index:1 }
+.map span { padding-top:2px }
+.map-wrap p { max-width:270px; text-align:center }
+.sumline { border-bottom:1px solid var(--line); padding-bottom:10px; gap:10px }
+.sumline .math { font-size:19px }
+.sumline .num { font-size:17px; font-weight:600 }
+.sumline .status { font-family:var(--mono); font-size:15px }
+.table-wrap { overflow-x:auto; min-width:0 }
+table { width:100%; border-collapse:collapse; font-size:14px; text-align:right; font-variant-numeric:tabular-nums }
+th,td { border-bottom:1px solid var(--line); padding:8px 10px }
+th:first-child,td:first-child { text-align:left; padding-left:0 }
+th:last-child,td:last-child { padding-right:0 }
+th { color:var(--muted); font-size:13px; font-weight:550 }
+td { font-family:var(--mono); font-size:13.5px }
+tr[data-hit=true] td { color:var(--warn); font-weight:620 }
+.counts .small { margin-top:10px }
+.counts code { font-size:13px }
+.explanation { margin-top:17px; font-size:15px; padding-left:15px; border-left:3px solid var(--teal) }
+#mixed { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); align-items:center; gap:12px 28px; margin-top:18px; background:var(--wash); padding:18px 22px; border-radius:12px }
+#mixed { scroll-margin-top:16px }
+#mixed h3 { margin-bottom:6px }
+#mixed table { table-layout:fixed }
+#mixed td { font-size:16px }
+#mixed th:first-child { width:24% }
+#mixed th,#mixed td { padding:8px 5px }
+#mixed th[scope=row] { color:var(--ink); font-family:var(--mono) }
+#mixed td:last-child { font-weight:650; color:var(--teal) }
+.notes h3 { margin-top:18px }
+.notes a { text-decoration:underline }
+.notes .reference { font-size:13px; margin-top:16px }
+.origin-diagrams { display:flex; align-items:center; gap:12px; max-width:540px; margin:16px auto }
+.origin-diagrams figure { flex:1; min-width:0; text-align:center }
+.origin-diagrams svg { width:min(100%,132px); height:auto; display:block; margin:0 auto 6px; overflow:visible }
+.origin-diagrams figcaption { color:var(--ink); font:17px var(--math) }
+.two-col { margin:22px 0 }
+.two-col > div { min-width:0 }
+.two-col p,.notes p { font-size:14.5px; color:var(--muted); margin-top:9px }
+.equations { display:grid; align-content:center; gap:8px; padding:17px; margin-top:14px; background:var(--wash); color:var(--ink); border-radius:10px; font:19px/1.45 var(--math); text-align:center }
+.equations math { margin:4px auto }
+.fractions { display:flex; justify-content:center; align-items:center; gap:8px 24px; flex-wrap:wrap }
+.fractions math { margin:0; font-size:1em }
+.diagrams { display:flex; justify-content:center; gap:30px; margin:8px 0 5px }
+.diagrams svg { width:106px; color:var(--ink) }
+.inspector { border-top:1px solid var(--line); padding:18px 0 }
+.inspector h3 { margin-bottom:8px }
+.inspector td { white-space:nowrap }
+.inspector tbody tr.active { background:var(--wash) }
+.inspector button { font:italic 17px var(--math); padding:4px 12px }
+.inspector th { white-space:nowrap }
+.inspector .small { margin-top:10px }
+details { padding:15px 0; border-top:1px solid var(--line) }
+summary { color:var(--teal); font-weight:580; font-size:15px; cursor:pointer }
+.notes { padding:7px 0; max-width:85ch }
+.notes .math { color:var(--ink) }
+footer { margin-top:24px; border-top:1px solid var(--line); padding-top:17px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:13px; color:var(--muted) }
+@media(min-width:1041px) and (max-height:910px) {
+  .site-links { padding-top:10px }
+  header { padding:12px 0 17px }
+  h1 { font-size:40px; margin:6px 0 9px }
+  .toolbar { padding:11px 19px }
+  .views figure { padding:10px 16px }
+  .plot { aspect-ratio:1.52; max-height:max(300px,40vh) }
+  .slider-box,.readout { padding:11px 18px }
+  .verdict { padding:11px 19px }
+}
+@media(max-width:1040px) {
+  main { padding:0 24px 36px }
+  .views figure { padding:14px 12px }
+  .examples { gap:6px }
+  .examples button { padding:8px 10px; font-size:13px }
+  .toolbar { padding:13px 15px }
+  .caption { gap:4px }
+  .legend-button { padding:5px 6px }
+  .plot { aspect-ratio:1.2 }
+  .readout { padding:14px 16px }
+  .slider-box { padding:14px 16px }
+  .counts { padding:18px; gap:18px }
+}
+@media(max-width:850px) {
+  #mixed { grid-template-columns:minmax(0,1fr); padding:16px }
+  .lab-bottom { grid-template-columns:minmax(0,1fr) }
+  .readout { border-top:1px solid var(--line); border-left:0; padding:12px 18px }
+  .readout dd { font-size:18px }
+  .view-tools .quiet { padding:5px }
+  .view-tools svg { display:none }
+  .counts { grid-template-columns:1fr }
+  .map-wrap { order:2 }
+  .plot-head { font-size:14px }
+  .plot-head .num { font-size:12px }
+  .tools { gap:12px }
+  .topbar { gap:10px }
+  nav { font-size:13px; gap:14px }
+  .two-col,.rules { gap:20px }
+  .rule .condition { font-size:18px }
+  .inspector th,.inspector td { padding:7px 5px }
+  .inspector button { padding:5px 8px }
+}
+@media(max-width:720px) {
+  main { padding:0 15px 32px }
+  .site-links { padding-top:13px }
+  header { display:flex; flex-direction:column; padding:23px 0 17px }
+  .topbar { display:contents }
+  nav { order:4; margin-top:12px; gap:7px 16px }
+  .eyebrow { font-size:11px }
+  h1 { font-size:clamp(26px,6.8vw,36px); margin:7px 0 10px }
+  .intro { font-size:14px }
+  .views,.rules,.two-col { grid-template-columns:1fr }
+  .views figure + figure { border-left:0; border-top:1px solid var(--line) }
+  .views figure { padding:11px 12px }
+  .plot { aspect-ratio:1.3; max-height:370px }
+  .probe { gap:4px 14px }
+  .probe .num { font-size:12px }
+  .stops { gap:5px }
+  .stops button { padding:5px 8px; min-height:34px }
+  .track button { min-height:32px }
+  #escape { margin-left:auto }
+  .fractions { gap:12px; font-size:17px }
+  .inspector table { font-size:13px }
+  #triangles, #triangles tbody { display:block }
+  #triangles thead { position:absolute; clip-path:inset(50%); height:1px; width:1px; overflow:hidden }
+  #triangles tr { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid var(--line); padding:9px; gap:5px 11px }
+  #triangles td,#triangles th { border:0; padding:0; font-size:12.5px }
+  #triangles td { display:flex; justify-content:space-between; align-items:center; gap:4px; white-space:normal; overflow-wrap:anywhere }
+  #triangles td::before { content:attr(data-label); font:italic 15px var(--math); color:var(--muted) }
+  #triangles td:last-child { grid-column:2; grid-row:1; justify-content:end }
+  #triangles td:nth-child(6) { grid-column:1/-1 }
+  .toolbar { gap:10px; padding:12px; align-items:center }
+  .examples { flex:1 100%; display:grid; grid-template-columns:repeat(3,1fr); gap:5px }
+  .examples button { padding:7px 3px; font-size:13px }
+  .examples button:first-child { grid-column:span 2 }
+  .examples button span:first-child { margin-right:3px; font-size:11px }
+  .switch button { padding:4px 14px }
+  .caption { gap:6px 10px; font-size:12px; min-height:30px }
+  .verdict { gap:3px 9px; padding:12px 14px }
+  .slider-box { padding:12px 15px }
+  .readout { gap:10px; padding:12px 15px; grid-template-columns:1fr 1fr }
+  .readout dd { font-size:17px }
+  .readout dt { margin-bottom:1px }
+  section + section { margin-top:34px }
+  .section-title { gap:5px 12px }
+  .section-title .section-no { margin-right:7px; font-size:11px; vertical-align:3px }
+  .counts { padding:15px 12px }
+  .counts code { font-size:12px }
+  td,th { padding:8px 5px }
+  .legend-button,.legend-button .num { font-size:12px }
+  .equations { padding:16px 8px; font-size:18px }
+}
+@media(max-width:480px) {
+  #spins th,#spins td { font-size:12px; padding:8px 3px }
+  #spins .num { font-size:12px }
+  #spins,#spins tbody { display:block }
+  #spins thead { position:absolute; clip-path:inset(50%); height:1px; width:1px; overflow:hidden }
+  #spins tr { display:grid; grid-template-columns:1fr 1fr; gap:2px 10px; padding:9px 0; border-bottom:1px solid var(--line) }
+  #spins th,#spins td { padding:0; border:0 }
+  #spins th { font-size:16px }
+  #spins td:first-of-type { grid-column:2; grid-row:1 }
+  #spins td:not(:first-of-type) { grid-column:1/-1; display:flex; justify-content:space-between }
+  #spins td:not(:first-of-type)::before { content:attr(data-component); font:italic 15px var(--math) }
+}
+@media(max-width:405px) {
+  .stops button { padding:5px 6px; font-size:12px }
+  #mixed { padding:12px }
+  #mixed th { font-size:12px }
+  #mixed td { font-size:14px }
+  #mixed th:first-child { width:25% }
+  .tools label svg { display:none }
+  .tools select { min-width:75px }
+  .tools { gap:9px }
+  .site-links { gap:7px }
+  .examples { grid-template-columns:repeat(2,1fr) }
+  .caption { gap:4px 10px }
+  .legend-button { padding:5px 3px }
+  .plot-head .num { margin-left:0 }
+  .plot-head { gap:3px; font-size:13px }
+  .condition { font-size:17px }
+  .counts code { font-size:11px }
+  .fractions { font-size:16px }
+  .verdict { display:block }
+  .view-tools .quiet { padding:4px 3px; font-size:12px }
+}
+@media print {
+  :root { color-scheme:light }
+  .tools,.site-links,nav,.quiet,.rule-title button,footer a { display:none }
+  main { padding:0 }
+  body { background:white; print-color-adjust:exact }
+  .views,.rules,.two-col { grid-template-columns:1fr 1fr }
+  .studio,.rule,.inspector { break-inside:avoid }
+}
+</style>
+</head>
+<body>
+<main id="top">
+  <div class="site-links">
+    <a href="https://yzhacn.github.io/llm-for-fun/"><span aria-hidden="true">←</span><span data-en="Back to LLM for Fun" data-ja="LLM for Fun に戻る">返回 LLM for Fun</span></a>
+    <div class="tools">
+      <a href="https://yzhacn.github.io/" data-en="Home" data-ja="ホーム">主页</a>
+      <label>
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
+        <select id="language" aria-label="语言 / Language / 言語">
+          <option value="zh-CN" lang="zh-CN">中文</option><option value="ja" lang="ja">日本語</option><option value="en" lang="en">English</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <header>
+    <div class="topbar">
+      <div class="eyebrow">Skyrmion reading notes / 03</div>
+      <nav>
+        <a href="#lab" data-en="Explore" data-ja="実験">交互实验</a>
+        <a href="#rules" data-en="Four checks" data-ja="4 つの判定">四条判据</a>
+        <a href="#counts" data-en="Lattice totals" data-ja="格子全体">全格计数</a>
+        <a href="#math" data-en="Calculation" data-ja="計算方法">计算细节</a>
+      </nav>
+    </div>
+    <h1 data-en="Spin solid angles and lattice topological charge" data-ja="スピンの立体角と格子上のトポロジカル電荷">自旋立体角与晶格拓扑荷</h1>
+    <p class="intro" data-en="Do equal total charges on the two diagonals suffice? Pick a square, move its four unit spins to a common origin and follow the area they enclose on the sphere." data-ja="対角線の選び方によらず総電荷が一致すれば十分でしょうか。正方形を選び、4 本の単位スピンを同じ始点に移して、球面上で囲む面積を比べます。">沿两条对角线剖分，算出的总荷一样就够了吗？选一个方格，把四支单位自旋平移到同一起点，看它们在球面上围出的有向面积。</p>
+  </header>
+
+  <noscript>请启用 JavaScript 查看交互图及数值。Please enable JavaScript to use the interactive figures.</noscript>
+  <section id="lab" class="studio" aria-labelledby="example-title">
+    <div class="toolbar">
+      <div class="examples" role="group">
+        <button data-case="0" aria-pressed="true" data-en="Smooth texture" data-ja="滑らかな配置">平滑构型</button>
+        <button data-case="1" aria-pressed="false"><span>01</span><span data-en="Singularity" data-ja="特異点">立体角奇异</span></button>
+        <button data-case="2" aria-pressed="false"><span>02</span><span data-en="Antipodes" data-ja="ほぼ対蹠">近反向</span></button>
+        <button data-case="3" aria-pressed="false"><span>03</span><span data-en="Branch cut" data-ja="分岐切断">分支跳变</span></button>
+        <button data-case="4" aria-pressed="false"><span>04</span><span data-en="Split mismatch" data-ja="分割の不一致">剖分不一致</span></button>
+      </div>
+      <div class="group">
+        <span class="small" id="split-label" data-en="Diagonal" data-ja="対角線">剖分</span>
+        <div class="switch" role="group" aria-labelledby="split-label">
+          <button data-split="0" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="1"/><path d="M3 17L17 3"/></svg>A · <i>ac</i></button>
+          <button data-split="1" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="1"/><path d="M3 3L17 17"/></svg>B · <i>bd</i></button>
+        </div>
+      </div>
+    </div>
+    <div class="views">
+      <figure>
+        <div class="plot-head">
+          <span><span data-en="Square lattice" data-ja="実空間 · 正方格子">实空间 · 正方晶格</span> <span class="num" id="xy"></span></span>
+          <div class="view-tools">
+            <button class="quiet" id="zoom"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M12.5 12.5L18 18M5 8h6M8 5v6"/></svg><span id="zoom-name"></span></button>
+            <button class="quiet" id="view"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10l8-5 8 5-8 5zM2 14l8 5 8-5M2 6l8-5 8 5"/></svg><span id="view-name"></span></button>
+          </div>
+        </div>
+        <canvas id="lattice" class="plot" role="img" tabindex="0" aria-describedby="lattice-help"></canvas>
+        <div class="caption">
+          <span class="scale"><span class="math"><i>S</i><sub>z</sub></span> −1 <span class="bar"></span> +1</span>
+          <span id="scope"></span>
+        </div>
+        <figcaption class="help-line" id="lattice-help"></figcaption>
+      </figure>
+      <figure>
+        <div class="plot-head">
+          <span data-en="Unit sphere in spin space" data-ja="スピン空間 · 単位球面">自旋空间 · 单位球面</span>
+          <div class="view-tools">
+            <button class="quiet" id="all-tips" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="14" cy="6" r="2"/><circle cx="5" cy="14" r="2"/><circle cx="14" cy="14" r="2"/></svg><span data-en="All tips" data-ja="全頂点">全部端点</span></button>
+            <button class="quiet" id="recenter"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 2 6M3 3v6h6"/></svg><span data-en="Reset view" data-ja="視点を戻す">重置视角</span></button>
+          </div>
+        </div>
+        <canvas id="sphere" class="plot" role="img" tabindex="0" aria-describedby="sphere-help"></canvas>
+        <div class="caption" id="angles">
+          <button class="legend-button first" aria-pressed="false"></button>
+          <button class="legend-button second" aria-pressed="false"></button>
+        </div>
+        <figcaption class="help-line" id="sphere-help"></figcaption>
+      </figure>
+    </div>
+    <div class="lab-bottom">
+      <div class="slider-box">
+        <div>
+          <div class="line"><label id="parameter-label" for="parameter"></label><output id="value" for="parameter"></output></div>
+          <div class="track"><input type="range" id="parameter"><button class="quiet" id="escape" data-en="Reset" data-ja="初期値">复位</button></div>
+          <div class="stops" id="stops" role="group" aria-labelledby="parameter-label" hidden>
+            <button id="far-negative" data-for="3" data-position="-5">−10⁻⁹</button>
+            <button id="negative" data-for="3" data-position="-3">−10⁻¹¹</button>
+            <button id="zero" data-for="123" data-position="0">0</button>
+            <button id="threshold" data-for="12" data-position="-10">δ = 10⁻¹⁰</button>
+            <button id="positive" data-for="3" data-position="3">+10⁻¹¹</button>
+            <button id="far-positive" data-for="3" data-position="5">+10⁻⁹</button>
+            <button id="roundoff" data-for="12" data-position="-13.8" data-en="Rounding example · φ = 6°" data-ja="丸め誤差の例 · φ = 6°">舍入误差示例 · φ = 6°</button>
+            <button data-for="4" data-position="0.99">h = 0.99</button>
+            <button data-for="4" data-position="1">h = 1</button>
+            <button data-for="4" data-position="1.01">h = 1.01</button>
+          </div>
+        </div>
+        <div id="arc-controls" hidden>
+          <div class="line"><label for="azimuth" data-en="Approach angle φ" data-ja="接近方向 φ">接近方向 φ</label><output id="az-value" for="azimuth"></output></div>
+          <div class="track"><input id="azimuth" type="range" min="5" max="85" value="30" step="1"></div>
+        </div>
+      </div>
+      <div class="readout">
+        <dl><dt class="math"><i>q</i><sub>A</sub></dt><dd id="qa"></dd></dl>
+        <dl><dt class="math"><i>q</i><sub>B</sub></dt><dd id="qb"></dd></dl>
+        <dl><dt class="math">|<i>q</i><sub>A</sub> − <i>q</i><sub>B</sub>|</dt><dd id="diff"></dd></dl>
+        <dl><dt data-en="Selected cell" data-ja="選択した面">选中方格</dt><dd class="status" id="local"></dd></dl>
+        <div class="probe" id="probe" hidden></div>
+      </div>
+    </div>
+    <div class="verdict" id="verdict" role="status" aria-atomic="true">
+      <strong id="example-title"></strong><p id="message"></p>
+      <a href="#mixed" id="mixed-link" hidden data-en="Change one diagonal ↓" data-ja="対角線を 1 本変えると？ ↓">只换一格会怎样？↓</a>
+    </div>
+  </section>
+
+  <section id="rules">
+    <div class="section-title">
+      <h2><span class="section-no">01</span><span data-en="Four local checks" data-ja="4 つの局所判定">四条局部判据</span></h2>
+      <a href="#math" data-en="Inspect T, D and ω ↓" data-ja="T・D・ω の数値を見る ↓">查看 T、D 和 ω 的数值 ↓</a>
+    </div>
+    <p class="lede" data-en="The first three tests run on all four triangles, even when only one diagonal is shown. The fourth compares the two charges of this square. The values below follow your selection." data-ja="表示中の対角線に関係なく、最初の 3 条件は 4 個の三角形すべてで調べます。最後に 1 枚の正方形で 2 通りの電荷を比較します。数値は選択した面のものです。">前三条逐一检查 abc、acd、abd、bcd 四个三角形，第四条比较同一方格的两种局部荷。下方数值跟随选中的方格，切换显示的对角线不会改变判定。</p>
+    <div class="rules">
+      <article class="rule">
+        <div class="rule-title"><h3><span class="num">01</span><span data-en="Singular solid angle" data-ja="立体角の特異点">立体角奇异</span></h3><button data-demo="1" data-en="Try it ↑" data-ja="試す ↑">试一试 ↑</button></div>
+        <code class="metric">Q_singular_triangles</code>
+        <div class="condition"><math><mi>R</mi><mo>=</mo><msqrt><mrow><msup><mi>T</mi><mn>2</mn></msup><mo>+</mo><msup><mi>D</mi><mn>2</mn></msup></mrow></msqrt><mo>≤</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>10</mn></mrow></msup></math></div>
+        <p data-en="Near the origin of the (D, T) plane, rounding can change the polar angle substantially. At the origin there is no unique angle. For unit spins in exact arithmetic m ≤ R, so with equal tolerances 01 implies 02." data-ja="(D, T) 平面の原点付近では丸め誤差で偏角が大きく変わり、原点では偏角が定まりません。単位スピンでは厳密に m ≤ R なので、同じ閾値なら 01 は 02 を伴います。">在 (D, T) 平面的原点附近，微小的舍入误差就能显著改变方位角。在原点，方位角没有定义。精确运算下，单位自旋满足 m ≤ R，所以使用同一阈值时，触发 01 的三角形也会触发 02。</p>
+        <div class="evidence"></div>
+      </article>
+      <article class="rule">
+        <div class="rule-title"><h3><span class="num">02</span><span data-en="Nearly antipodal spins" data-ja="ほぼ反平行なスピン">两支自旋近反向</span></h3><button data-demo="2" data-en="Try it ↑" data-ja="試す ↑">试一试 ↑</button></div>
+        <code class="metric">Q_antipodal_triangles</code>
+        <div class="condition"><i>m</i> = 1 + min(<b>u</b> · <b>v</b>, <b>v</b> · <b>w</b>, <b>w</b> · <b>u</b>) ≤ 10<sup>−10</sup></div>
+        <p data-en="Infinitely many semicircles connect opposite points. Close to this limit, moving a tip by very little can swing the shortest arc across the sphere. Vary φ with δ fixed to see this happen." data-ja="対蹠点を結ぶ半円は無数にあります。その近くでは、端点をわずかに動かすだけで最短弧が大きく回転します。δ を固定して φ を変えてみてください。">一对对跖点之间有无数条等长半圆。接近对跖时，端点只动一点，最短弧就可能大幅转动。固定偏差 δ，改变接近方向 φ，就能看到这一点。</p>
+        <div class="evidence"></div>
+      </article>
+      <article class="rule">
+        <div class="rule-title"><h3><span class="num">03</span><span data-en="Branch cut of atan2" data-ja="atan2 の分岐切断">跨过分支线</span></h3><button data-demo="3" data-en="Try it ↑" data-ja="試す ↑">试一试 ↑</button></div>
+        <code class="metric">Q_branch_triangles</code>
+        <div class="condition"><i>D</i> &lt; 0 <span style="font:14px system-ui" data-en="and" data-ja="かつ">且</span> |<i>T</i>| ≤ 10<sup>−10</sup></div>
+        <p data-en="When T = 0 and D &lt; 0, the flat triangle of spin tips contains the sphere center in its interior. Its boundary can enclose either hemisphere. Across the negative D axis, ω jumps between nearly +2π and −2π. Small T alone does not trigger this check." data-ja="T = 0 かつ D &lt; 0 のとき、3 本のスピンの先端を結ぶ平面三角形の内部に球の中心があります。境界はどちらの半球も囲めます。負の D 軸を横切ると ω は +2π 付近と −2π 付近で跳びます。T が小さいだけでは該当しません。">当 T = 0 且 D &lt; 0，球心严格落在三个端点连成的平面三角形内部。球面上的边界可以围出任一半球。跨过负 D 轴，ω 在接近 +2π 与 −2π 之间跳变。仅 T 很小不足以触发这一条。</p>
+        <div class="evidence"></div>
+      </article>
+      <article class="rule">
+        <div class="rule-title"><h3><span class="num">04</span><span data-en="Disagreement between diagonals" data-ja="対角線による電荷の不一致">两种剖分不一致</span></h3><button data-demo="4" data-en="Try it ↑" data-ja="試す ↑">试一试 ↑</button></div>
+        <code class="metric">Q_bad_plaquettes</code>
+        <div class="condition">|<i>q</i><sub>A</sub> − <i>q</i><sub>B</sub>| &gt; 10<sup>−3</sup></div>
+        <p data-en="Away from singular pairs and branch cuts, the exact difference is 0 or ±1. Its magnitude is 1 when the tetrahedron of spin tips encloses the sphere center. Opposite signs can cancel in the sum, so check each square first." data-ja="対蹠点や分岐切断を除くと、厳密な差は 0 または ±1 です。球の中心が 4 点の作る四面体の内部にあるとき、差の絶対値は 1 です。正負の差は和で相殺されるので、各面で調べます。">排除对跖点和分支线后，精确的差值只能是 0 或 ±1。球心在四个端点所成四面体的内部时，两种填法相差一整个球面。正负差异会在求和时抵消，所以要先逐格检查。</p>
+        <div class="evidence"></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="counts">
+    <div class="section-title">
+      <h2><span class="section-no">02</span><span data-en="Local flags before lattice totals" data-ja="局所判定から格子全体へ">先查局部歧义，再看总荷</span></h2>
+      <a href="#lab" data-en="Back to figures ↑" data-ja="図に戻る ↑">返回交互图 ↑</a>
+    </div>
+    <p class="lede" data-en="Repeat the 6 × 6 motif six times along each axis. The reconstructed 36 × 36 lattice contains 36 copies, so each count and total charge is multiplied by 36." data-ja="6 × 6 の基本パターンを両方向に 6 回ずつ繰り返します。36 × 36 の格子には 36 枚分が含まれ、各個数と電荷の和は 36 倍になります。">将 6 × 6 基本图样沿两个方向各重复 6 次。重建的 36 × 36 格子包含 36 份图样，因此各类计数和总荷都乘 36。</p>
+    <div class="studio counts">
+      <figure class="map-wrap">
+        <h3><span data-en="Signed differences" data-ja="各正方形の差">逐格差值</span> <span class="math"><i>q</i><sub>A</sub> − <i>q</i><sub>B</sub></span></h3>
+        <div id="map" class="map"></div>
+        <figcaption class="small"><p data-en="Select a square to inspect it. A dot means clear, ! means only triangle flags. ±1 denotes a difference near one sphere. Δ marks other mismatches above threshold. In these examples, every Δ also has at least one triangle flag." data-ja="面を押して選択。点は通過、! は三角形の条件のみ、±1 は球面ほぼ 1 個分の差、Δ はそれ以外の閾値超過です。このページの例では、Δ の面は最初の 3 条件の少なくとも 1 つにも該当します。">点击方格查看详情。点表示通过，! 表示仅触发三角形判据。±1 表示相差约一个球面，Δ 表示其他超阈值的差。本页示例中，出现 Δ 的方格也触发了前三条中的至少一条。</p></figcaption>
+      </figure>
+      <div>
+        <div class="sumline">
+          <span class="math"><i>Q</i><sub>A</sub> = <span class="num" id="QA"></span></span>
+          <span class="math"><i>Q</i><sub>B</sub> = <span class="num" id="QB"></span></span>
+          <span id="valid" class="status"></span>
+        </div>
+        <div class="table-wrap">
+          <table id="totals">
+            <thead><tr><th data-en="Count" data-ja="集計項目">计数项</th><th data-en="Cell" data-ja="選択中">选中方格</th><th>6 × 6</th><th>36 × 36</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="small" data-en="Rows 1–3 count triangles. Row 4 counts squares that fail the split check, including any that also fail the triangle checks. The last row counts the union of all flagged squares, each only once. Q_valid is true exactly when this count is zero." data-ja="最初の 3 行は三角形を数えます。4 行目は分割差の条件に該当する面の数で、他の条件との重複を許します。最終行は 4 条件の和集合なので同じ面を 1 回だけ数えます。この値が 0 のときに限り Q_valid が真になります。">前三行计三角形。第四行只按剖分差判定方格，允许与前三条重叠。最后一行取四类问题涉及的方格的并集，每个方格只计一次。当且仅当最后一行为零时，Q_valid 为真。</p>
+      </div>
+    </div>
+    <p class="explanation" id="global-message"></p>
+    <div id="mixed" hidden>
+      <div>
+        <h3 id="mixed-heading" data-en="What if only some diagonals change?" data-ja="一部の対角線だけを変えると？">只换一部分对角线会怎样？</h3>
+        <p class="small" data-en="Both columns start from uniform A with Q = 36. Each square switched to B changes the sum by qB − qA. Compare a single square on the 36 × 36 lattice with the corresponding square in all 36 copies of the motif." data-ja="どちらの列も全格子を A で分割した Q = 36 から始めます。1 面を B に変えるごとに総電荷は qB − qA だけ変わります。36 × 36 格子で 1 面だけ変える場合と、36 枚の基本パターンで同じ位置を変える場合を比べます。">两列都从全 A 的 Q = 36 出发。每换一格为 B，总荷的改变量是 qB − qA。中列只换 36 × 36 格子中的一格，右列把 36 份图样中的对应方格都换掉。</p>
+      </div>
+      <table aria-labelledby="mixed-heading">
+        <thead><tr><th scope="col" data-en="B at" data-ja="B の位置">改用 B</th><th scope="col" data-en="Q · one square" data-ja="Q · 1 面のみ">Q · 只换 1 格</th><th scope="col" data-en="Q · 36 copies" data-ja="Q · 36 枚すべて">Q · 36 份都换</th></tr></thead>
+        <tbody id="mixed-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="math">
+    <div class="section-title">
+      <h2><span class="section-no">03</span><span data-en="From three spins to a solid angle" data-ja="3 本のスピンから立体角へ">从三支自旋到有向立体角</span></h2>
+      <a href="#lab" data-en="Back to figures ↑" data-ja="図に戻る ↑">返回交互图 ↑</a>
+    </div>
+    <div class="two-col">
+      <div>
+        <h3 data-en="An oriented triangle" data-ja="向き付けた三角形">一个有向三角形</h3>
+        <p data-en="Normalize the spins. For an ordered triple u, v, w, join their tips on the unit sphere by shortest great-circle arcs. The solid angle ω is the signed spherical area in steradians (sr)." data-ja="スピンを規格化し、順序付きの 3 本 u, v, w の先端を単位球面上で最短の大円弧で結びます。立体角 ω は符号付き球面積で、単位はステラジアン（sr）です。">先将自旋单位化。按给定顺序取三支自旋 u、v、w，用最短大圆弧连接它们在单位球上的端点。立体角 ω 就是这块球面区域的有向面积，单位为球面度（sr）。</p>
+        <div class="equations">
+          <div><i>T</i> = <b>u</b> · (<b>v</b> × <b>w</b>)</div>
+          <div><i>D</i> = 1 + <b>u</b> · <b>v</b> + <b>v</b> · <b>w</b> + <b>w</b> · <b>u</b></div>
+          <div><i>ω</i>(<b>u</b>, <b>v</b>, <b>w</b>) = 2 atan2(<i>T</i>, <i>D</i>)</div>
+        </div>
+        <p data-en="T is the scalar spin chirality. At fixed nonzero T the angle still depends on D, so no universal prefactor converts chirality to charge. For nearly parallel spins, D ≈ 4 and ω ≈ T/2. Away from ambiguities, reversing the vertex order reverses the sign of ω." data-ja="T はスカラー・スピンカイラリティです。非零の T を固定しても角度は D に依存し、一定の係数だけでは電荷を求められません。3 本がほぼ平行なら D ≈ 4 で ω ≈ T/2 です。曖昧さがなければ頂点の順序を逆にすると ω の符号も反転します。">T 是标量自旋手性。固定非零的 T，立体角仍随 D 变化，不能普遍用固定系数把手性换算成荷。三支自旋近乎平行时，D ≈ 4，此时 ω ≈ T/2。远离歧义时，反转顶点顺序会反转 ω 的符号。</p>
+      </div>
+      <div>
+        <h3 data-en="Two diagonals, one orientation" data-ja="2 本の対角線と向きの規約">两条对角线，同一个绕行方向</h3>
+        <p data-en="Start at a = (x, y). Step right to b and up to d. The opposite vertex is c. Both triangulations take vertices counterclockwise in real space." data-ja="左下を a = (x, y)、右隣を b、上隣を d、右上を c とします。両分割とも実空間で反時計回りに頂点を取ります。">左下角 a = (x, y)，向右一步是 b，向上一步是 d，右上角是 c。两种剖分都按实空间逆时针顺序取顶点。</p>
+        <div class="diagrams" aria-hidden="true">
+          <svg viewBox="0 0 110 110">
+            <defs>
+              <marker id="tip" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path fill="currentColor" d="M0 0L8 4 0 8Z"/></marker>
+              <g id="square">
+                <path stroke="currentColor" stroke-width="1.6" fill="none" marker-mid="url(#tip)" d="M18 92H58 92V52 18H52 18V58 92"/>
+                <g fill="currentColor" font-family="Georgia,serif" font-style="italic" font-size="16" text-anchor="middle">
+                  <text x="10" y="104">a</text><text x="100" y="104">b</text><text x="100" y="15">c</text><text x="10" y="15">d</text>
+                </g>
+              </g>
+            </defs>
+            <path d="M18 92H92V18Z" fill="var(--blue-fill)" opacity=".36"/><path d="M18 92V18H92Z" fill="var(--green-fill)" opacity=".36"/>
+            <path d="M18 92L92 18" stroke="var(--red)" stroke-width="2"/><use href="#square"/>
+            <g fill="currentColor" font-family="Georgia,serif" font-style="italic" font-size="15"><text x="57" y="76">abc</text><text x="28" y="43">acd</text></g>
+          </svg>
+          <svg viewBox="0 0 110 110">
+            <path d="M18 18V92H92Z" fill="var(--blue-fill)" opacity=".36"/><path d="M18 18H92V92Z" fill="var(--green-fill)" opacity=".36"/>
+            <path d="M18 18L92 92" stroke="var(--red)" stroke-width="2"/><use href="#square"/>
+            <g fill="currentColor" font-family="Georgia,serif" font-style="italic" font-size="15"><text x="28" y="76">abd</text><text x="57" y="43">bcd</text></g>
+          </svg>
+        </div>
+        <div class="equations fractions">
+          <math display="block"><msub><mi>q</mi><mi mathvariant="normal">A</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>ω</mi><mi>abc</mi></msub><mo>+</mo><msub><mi>ω</mi><mi>acd</mi></msub></mrow><mrow><mn>4</mn><mi>π</mi></mrow></mfrac></math>
+          <math display="block"><msub><mi>q</mi><mi mathvariant="normal">B</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>ω</mi><mi>abd</mi></msub><mo>+</mo><msub><mi>ω</mi><mi>bcd</mi></msub></mrow><mrow><mn>4</mn><mi>π</mi></mrow></mfrac></math>
+        </div>
+        <p data-en="Divide by the area 4π of the unit sphere. Local q is dimensionless and need not be an integer. Its sum over the reconstructed lattice is Q." data-ja="単位球の表面積 4π で割ります。局所電荷 q は無次元で、整数とは限りません。再構成した格子全体で足し合わせたものが Q です。">除以单位球总面积 4π，得到无量纲局部荷 q。单个方格的 q 不必是整数。对重建格子的所有方格求和，才得到总荷 Q。</p>
+      </div>
+    </div>
+    <div class="inspector">
+      <h3><span data-en="Four triangles at" data-ja="選択した面の 4 三角形">选中方格的四个三角形</span> <span class="num" id="detail-xy"></span></h3>
+      <div class="table-wrap">
+        <table id="triangles">
+          <thead><tr><th data-en="Triangle" data-ja="三角形">三角形</th><th class="math"><i>T</i></th><th class="math"><i>D</i></th><th class="math"><i>R</i></th><th class="math"><i>m</i></th><th class="math"><i>ω</i> (sr)</th><th data-en="Flags" data-ja="該当条件">触发项</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="small" data-en="Click a triangle name to isolate it. Checks use double precision before display rounding. Near the threshold, the R column compares directly to 10⁻¹⁰. Hover over a number for more digits. † marks a raw atan2 value or sum affected by a triangle flag. At a singularity or on the cut the value cannot define a unique area." data-ja="三角形名を押すと球面上で単独表示します。表示用に丸める前の倍精度の値で判定します。閾値付近では R と 10⁻¹⁰ の大小を示します。数値にマウスを重ねると詳細を確認できます。† は該当する三角形の atan2 の値またはその和です。特異点や分岐切断上の値から一意な面積は決まりません。">点击三角形名称可单独查看。判定用显示舍入前的双精度值。接近阈值时，R 一栏直接标明与 10⁻¹⁰ 的大小关系，鼠标悬停可看更多位数。† 标出受三角形歧义影响的 atan2 原始数值或其组合。在奇点或分支线上，函数返回的数值不能确定唯一的几何面积。</p>
+    </div>
+    <details>
+      <summary data-en="Components of the four normalized spins" data-ja="4 本の単位スピンの成分">查看四支单位自旋的分量</summary>
+      <div class="table-wrap"><table id="spins">
+        <thead><tr><th data-en="Vertex" data-ja="頂点">顶点</th><th>(x, y)</th><th><i>S</i><sub>x</sub></th><th><i>S</i><sub>y</sub></th><th><i>S</i><sub>z</sub></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </details>
+    <details>
+      <summary data-en="Why do the first two flags overlap?" data-ja="最初の 2 条件が重なるのはなぜ？">为什么奇异和近反向会同时出现？</summary>
+      <div class="notes">
+        <p data-en="Write the three pairwise dot products as x, y and z. The squared scalar triple product is the determinant of the Gram matrix of the three unit vectors." data-ja="3 組の内積を x, y, z とします。スカラー三重積の 2 乗は 3 本の単位ベクトルのグラム行列式です。">把三对自旋的点积记为 x、y、z。标量三重积的平方等于三个单位向量的 Gram 行列式。</p>
+        <div class="equations">
+          <div><i>T</i>² = 1 + 2<i>xyz</i> − <i>x</i>² − <i>y</i>² − <i>z</i>²</div>
+          <div><i>R</i>² = <i>T</i>² + (1 + <i>x</i> + <i>y</i> + <i>z</i>)²</div>
+          <div>= 2(1 + <i>x</i>)(1 + <i>y</i>)(1 + <i>z</i>)</div>
+        </div>
+        <p data-en="In exact arithmetic, R = 0 precisely when some pair is antipodal. More generally, m is the smallest of the three factors 1 + x, 1 + y, 1 + z. Their largest is at least 1/2, since the squared norm below is nonnegative." data-ja="厳密には R = 0 と対蹠点対の存在は同値です。一般に m は 1 + x、1 + y、1 + z の最小値です。下のノルムの 2 乗が非負なので、最大値は少なくとも 1/2 です。">精确运算下，R = 0 当且仅当至少一对自旋完全反向。更一般地，m 是 1 + x、1 + y、1 + z 三个因子中的最小值。由下式可知，它们的平均值至少是 1/2，因此最大值也至少是 1/2。</p>
+        <div class="equations">
+          <div>‖<b>u</b> + <b>v</b> + <b>w</b>‖² = 3 + 2(<i>x</i> + <i>y</i> + <i>z</i>) ≥ 0</div>
+          <div><i>R</i>² ≥ 2 · <i>m</i> · <i>m</i> · ½ = <i>m</i>²</div>
+        </div>
+        <p data-en="Hence 0 ≤ m ≤ R. With equal tolerances and exact arithmetic, 01 implies 02 and adds no squares to the union. The converse fails. The two counts diagnose different sensitivities." data-ja="したがって 0 ≤ m ≤ R です。同じ閾値で厳密に判定すると、01 なら必ず 02 となり、和集合に新しい面は加わりません。逆は成立しません。数値的な不安定さを区別するために別々に数えます。">所以 0 ≤ m ≤ R。精确运算且容差相同时，触发 01 一定触发 02，01 不会额外增加歧义方格。反过来并不成立。分开计数可以看出立体角计算本身何时也开始变得不稳定。</p>
+        <p data-en="For the two triangles sharing ac in examples 01 and 02, R ≈ δ and m ≈ δ²/2. Check 02 starts near δ = 1.41 × 10⁻⁵ rad. At 10⁻⁵ rad only 02 fires, while at 10⁻¹¹ rad both fire." data-ja="例 01、02 の ac を共有する 2 三角形では R ≈ δ、m ≈ δ²/2 です。02 の境界は δ ≈ 1.41 × 10⁻⁵ rad です。10⁻⁵ rad では 02 のみ、10⁻¹¹ rad では両方に該当します。">示例 01、02 中，共用 ac 的两个三角形满足 R ≈ δ，m ≈ δ²/2。判据 02 的临界偏角约为 1.41 × 10⁻⁵ rad。δ = 10⁻⁵ rad 时只触发 02，δ = 10⁻¹¹ rad 时两条都触发。</p>
+        <p data-en="At δ = 10⁻¹⁰ rad the approximation R ≈ δ cannot decide 01. Substitution in the product above gives these exact expressions. Both are just above 10⁻¹⁰ for the available φ values. Rounding in the direct calculation can change which side of the threshold is reported." data-ja="δ = 10⁻¹⁰ rad では近似 R ≈ δ だけで 01 を判定できません。上の積に代入すると次の厳密な式になります。この φ の範囲ではいずれも 10⁻¹⁰ をわずかに上回りますが、直接計算では丸めによって閾値との大小関係が変わります。">恰取 δ = 10⁻¹⁰ rad 时，仅凭 R ≈ δ 无法判断 01。把点积代入上面的乘积公式，得到下列精确表达式。在可选的 φ 范围内，此时两个 R 都略大于 10⁻¹⁰。直接计算 T、D 时的舍入误差足以改变比较结果。</p>
+        <div class="equations">
+          <div><i>R</i><sub>abc</sub> = 2 sin(δ/2) √(1 + sin δ sin φ)</div>
+          <div><i>R</i><sub>acd</sub> = 2 sin(δ/2) √(1 + sin δ cos φ)</div>
+        </div>
+      </div>
+    </details>
+    <details>
+      <summary data-en="How does the sphere center explain checks 03 and 04?" data-ja="球の中心の位置と条件 03、04 の関係は？">球心的位置如何决定判据 03 和 04？</summary>
+      <div class="notes">
+        <h3 data-en="Three tips on a great circle" data-ja="大円上の 3 点">大圆上的三个端点</h3>
+        <p data-en="When T = 0, the three tips lie on a great circle. Order them around the circle and call the three successive angular gaps g₁, g₂, g₃. Their sum is 2π. Substituting their cosines in D gives the identity below. The dot marks the center." data-ja="T = 0 のとき 3 点は同じ大円上にあります。円周順に隣り合う点の角度差を g₁、g₂、g₃ とすると、和は 2π です。各角度の余弦を D に代入すると次式が得られます。図の点は球の中心です。">T = 0 时，三个端点在同一条大圆上。沿圆周依次量出三个角间隔 g₁、g₂、g₃，它们的和是 2π。将三对点积换成相应的余弦，利用和差化积得到下式。图中圆点标出球心。</p>
+        <div class="equations"><div><i>D</i> = −4 cos(<i>g</i>₁/2) cos(<i>g</i>₂/2) cos(<i>g</i>₃/2)</div></div>
+        <div class="origin-diagrams">
+          <figure>
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--muted)" stroke-width="1.4"/>
+              <path d="M16.699 35L60 10L103.301 35Z" stroke="var(--blue)" stroke-width="2" fill="var(--blue-fill)" fill-opacity=".35"/>
+              <circle cx="60" cy="60" r="3.5" fill="var(--ink)"/>
+            </svg>
+            <figcaption><i>D</i> &gt; 0<br><small data-en="Outside" data-ja="外部">球心在外</small></figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--muted)" stroke-width="1.4"/>
+              <path d="M10 60L60 10L110 60Z" stroke="var(--blue)" stroke-width="2" fill="var(--blue-fill)" fill-opacity=".35"/>
+              <path d="M10 60H110" stroke="var(--red)" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="3.5" fill="var(--ink)"/>
+            </svg>
+            <figcaption><i>D</i> = 0<br><small data-en="On an edge" data-ja="辺上">球心在边上</small></figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--muted)" stroke-width="1.4"/>
+              <path d="M16.699 85L60 10L103.301 85Z" stroke="var(--blue)" stroke-width="2" fill="var(--blue-fill)" fill-opacity=".35"/>
+              <circle cx="60" cy="60" r="3.5" fill="var(--ink)"/>
+            </svg>
+            <figcaption><i>D</i> &lt; 0<br><small data-en="Inside" data-ja="内部">球心在内</small></figcaption>
+          </figure>
+        </div>
+        <p data-en="A gap greater than π puts the three tips in an open semicircle. A gap of π gives an antipodal pair. Only when all gaps are smaller than π does the flat triangle strictly contain the center. Then D &lt; 0 and the shorter arcs trace a full great circle. This is the branch cut in 03." data-ja="π より大きい間隔があれば 3 点は開半円内にあり、π に等しい間隔があれば対蹠点対があります。すべての間隔が π 未満のときに限り、中心は平面三角形の内部にあります。このとき D &lt; 0 で、短い弧をつなぐと大円を一周します。これが 03 の分岐切断です。">一个间隔大于 π，三点就落在同一开半圆内。一个间隔等于 π，就有一对端点完全反向。三个间隔都小于 π 时，球心才在平面三角形内部，此时 D &lt; 0，三段短弧恰好走完一整条大圆。这就是 03 检查的分支线。</p>
+        <h3 data-en="Four tips and a closed surface" data-ja="4 点が作る閉曲面">四个端点围成的闭合曲面</h3>
+        <p data-en="Assume no antipodal pairs or branch cuts. Reverse the two triangles in B. Each edge now occurs twice with opposite directions, closing the surface of the tetrahedron of spin tips." data-ja="対蹠点対と分岐切断を除きます。B の 2 三角形の向きを逆にすると、各辺が逆向きに 2 回現れ、4 点の作る四面体の表面が閉じます。">先排除对跖点和分支线。将 B 的两个三角形反向，每条边恰好出现两次且方向相反。这样四个有向三角形就拼成了自旋端点所围四面体的表面。</p>
+        <div class="equations"><div>4π(<i>q</i><sub>A</sub> − <i>q</i><sub>B</sub>) = <i>ω</i><sub>abc</sub> + <i>ω</i><sub>acd</sub> + <i>ω</i><sub>adb</sub> + <i>ω</i><sub>bdc</sub></div></div>
+        <p data-en="From outside, a generic ray through the tetrahedron enters and leaves, so the two signed projections cancel. From inside, every ray exits once. The projection covers the sphere once, and qA − qB equals +1 for outward faces and −1 for inward faces. Outside it equals 0, also in the coplanar limit away from the center." data-ja="中心が外部にあると、四面体を横切る一般の半直線は一度入り一度出るので、有向射影は相殺されます。内部ならどの方向でも一度だけ外に出ます。球面を 1 回覆い、面が外向きなら qA − qB は +1、内向きなら −1 です。中心が外部なら、4 点が同一平面にある極限を含めて 0 です。">从球心发出一条射线。球心在外时，穿过四面体的普通射线有一次进入和一次离开，有向投影相消，差为 0。四点退化到同一平面且球心仍在凸包外时也如此。球心在内时，每条射线恰好穿出一次，投影覆盖整个球面。面朝外时 qA − qB = +1，朝内时为 −1。</p>
+        <p data-en="For the interior case the order of the vertices fixes the sign. A positive determinant means the normal of abc points toward d, hence inward. Here a, b, c, d denote spin vectors." data-ja="中心が内部にある場合の符号は頂点の順序で決まります。行列式が正なら abc の法線は d を向き、内向きになります。ここで a、b、c、d はスピンベクトルです。">球心在内时，符号取决于顶点次序。下式用 a、b、c、d 表示四支自旋。若行列式为正，面 abc 的法向就指向 d 所在的一侧，即朝内，所以差为负。</p>
+        <div class="equations"><div><i>q</i><sub>A</sub> − <i>q</i><sub>B</sub> = −sgn det[<b>b</b> − <b>a</b>, <b>c</b> − <b>a</b>, <b>d</b> − <b>a</b>]</div></div>
+        <h3 data-en="One geometric test at zero tolerance" data-ja="許容誤差ゼロでの幾何学的条件">零容差下的统一判据</h3>
+        <p data-en="In exact arithmetic with zero tolerances, at least one check fires precisely when the convex hull K of the four tips contains the center. The interior gives 04. On the boundary, the center lies on an edge (01, 02) or inside a triangular face (03). A flat hull can also be covered by the triangles being tested." data-ja="厳密な計算で閾値をゼロにすると、4 点の凸包 K が球の中心を含むとき、かつそのときに限り、いずれかの条件に該当します。内部なら 04、辺上なら 01、02、三角形の内部なら 03 です。平面に退化した凸包も判定対象の三角形で覆えます。">在精确运算、零容差下，至少一条判据触发，等价于四个端点的凸包 K 包含球心。球心在四面体内部触发 04，在边上触发 01、02，在三角面内部触发 03。即使凸包退化到平面，也可以用被检查的三角形覆盖。</p>
+        <p data-en="Equivalently, the four tips cannot fit in a single open hemisphere. If the origin is outside K, the closest point p in K satisfies p · Sᵢ ≥ ‖p‖² &gt; 0 for every tip. Otherwise moving toward that tip would reduce the distance. Conversely, positive projections stay positive under convex combinations, excluding the origin." data-ja="これは 4 点を 1 つの開半球に収められないことと同値です。原点が K の外なら、K 上の最近点 p は各頂点に対して p · Sᵢ ≥ ‖p‖² &gt; 0 を満たします。そうでなければその頂点に向かって少し進むと距離が縮まります。逆に射影がすべて正なら凸結合でも正なので、原点は含まれません。">换句话说，四点放不进同一个开半球。若原点在 K 外，取 K 中离原点最近的点 p。对每个端点都有 p · Sᵢ ≥ ‖p‖² &gt; 0，否则从 p 向该端点稍移就会更近。反过来，若四个投影都为正，它们的凸组合也为正，不可能得到原点。</p>
+        <p data-en="The page uses finite tolerances. Even tips in one open hemisphere may trigger a warning near the boundary. For example, compare positive ε = 10⁻¹¹ and 10⁻⁹ rad in 03." data-ja="このページは有限の閾値を使います。開半球に収まっても境界の近くでは警告が出ます。例 03 で正の ε = 10⁻¹¹、10⁻⁹ rad を比べてください。">网页使用有限容差。即使四点落在同一个开半球内，靠近边界时仍可能报警。可在示例 03 比较两个正偏角 10⁻¹¹ 和 10⁻⁹ rad。</p>
+        <h3 data-en="When do the four edges guarantee agreement?" data-ja="4 辺だけで分割の一致が分かるのはいつ？">什么时候只看四条边就能保证剖分一致？</h3>
+        <p data-en="If the spins across each edge ab, bc, cd and da make an angle strictly below 90°, all four edge dot products are positive. Choose the sum of the two spins on diagonal ac as the hemisphere normal." data-ja="4 辺 ab、bc、cd、da の両端のスピンがなす角がすべて 90° 未満なら、4 つの内積はすべて正です。対角線 ac の両端のスピンの和を半球の法線に選びます。">若 ab、bc、cd、da 四条边两端的自旋夹角都严格小于 90°，四个最近邻点积就都为正。取对角线 ac 两端的自旋之和作为半球的法向量。</p>
+        <div class="equations">
+          <div><b>n</b> = <b>a</b> + <b>c</b></div>
+          <div><b>n</b> · <b>b</b> &gt; 0, &emsp; <b>n</b> · <b>d</b> &gt; 0</div>
+          <div><b>n</b> · <b>a</b> = <b>n</b> · <b>c</b> = ‖<b>n</b>‖²/2 &gt; 0</div>
+        </div>
+        <p data-en="The projections of b and d each add two positive edge dot products. Hence n is nonzero. Since a and c have unit length, both also project positively. All four tips lie in one open hemisphere, so qA = qB in exact arithmetic." data-ja="b と d の射影はそれぞれ正の内積 2 つの和なので n はゼロではありません。a と c は単位ベクトルで、両者の射影も正です。4 点が同じ開半球に入るため、厳密には qA = qB です。">n 与 b、d 的点积各是两个正数之和，所以 n 非零。又因 a、c 是单位向量，最后一式成立。四点都在同一个开半球内，因此在精确运算下 qA = qB。</p>
+        <p data-en="This is sufficient, but agreement also occurs for larger angles. In example 03 at ε = +10⁻⁹ rad, spins a and b are 120° apart and the central square passes all four checks. The numerical tests still use their stated tolerances." data-ja="これは十分条件です。例 03 で ε = +10⁻⁹ rad にすると、a と b のなす角は 120° ですが、中央の面は 4 条件をすべて通過します。数値判定には各条件の閾値を使います。">这是充分条件。试选示例 03 的 ε = +10⁻⁹ rad，a 和 b 的夹角为 120°，中央格依然通过四项检查。实际计数仍按各自的数值容差判定。</p>
+        <p class="reference"><span data-en="Further reading" data-ja="参考文献">延伸阅读</span>　<a href="https://www.cs.toronto.edu/~jacobson/images/alec-jacobson-thesis-2013.pdf#page=170" target="_blank" rel="noopener noreferrer">Jacobson (2013), §8.4.1, (8.5)–(8.6)</a> · <a href="https://arxiv.org/pdf/1009.2146#page=19" target="_blank" rel="noopener noreferrer">Bietenholz et al., <i>Topological Lattice Actions</i>, §4.1, Fig. 4</a></p>
+      </div>
+    </details>
+    <details>
+      <summary data-en="How the five examples are constructed" data-ja="5 通りの配置の作り方">五个示例的构造与边界条件</summary>
+      <div class="notes">
+        <p data-en="These are constructed examples. In lattice units, x, y run from 0 to 5 with periodic boundaries. Set X = π(x − 2.5)/3 and Y = π(y − 2.5)/3. Normalize the following vector at each site." data-ja="ここでは説明用の配置を作ります。格子定数を 1 とし、x, y = 0, …, 5 に周期境界条件を課します。X = π(x − 2.5)/3、Y = π(y − 2.5)/3 とおき、各格子点で次のベクトルを規格化します。">这些是为说明判据构造的例子。格距取 1，x、y 均取 0 到 5，使用周期边界。令 X = π(x − 2.5)/3，Y = π(y − 2.5)/3，各格点先将下列向量单位化。</p>
+        <p class="math">(1.8 sin <i>X</i>, 1.8 sin <i>Y</i>, cos <i>X</i> + cos <i>Y</i> − 0.6)</p>
+        <p data-en="All changes below refer to the central cell a = (2, 2). In the smooth example, keep the azimuths of these four spins and set a common polar angle θ measured from +z." data-ja="以下の変更は中央の a = (2, 2) の面を基準とします。滑らかな例では 4 スピンの方位角を保ち、+z 軸からの極角を共通の θ にします。">以下修改均以中央方格 a = (2, 2) 为准。平滑构型保留中央四支自旋的方位角，把相对 +z 的极角统一设为 θ。</p>
+        <p data-en="01 and 02 use the same family. The angle between a and c is π − δ. The direction φ selects the plane of approach. For small δ the pair gives 1 + a · c = 1 − cos δ ≈ δ²/2." data-ja="01 と 02 は同じ配置族です。a と c のなす角は π − δ、接近する方向は φ です。小さい δ では 1 + a · c = 1 − cos δ ≈ δ²/2 です。">01 和 02 用同一组构型。a 和 c 的夹角为 π − δ，φ 控制接近方向。δ 很小时，1 + a · c = 1 − cos δ ≈ δ²/2。</p>
+        <p class="math"><b>a</b> = (−1, 0, 0), &nbsp; <b>b</b> = (0, −1, 0), &nbsp; <b>c</b> = (cos δ, −sin δ sin φ, sin δ cos φ), &nbsp; <b>d</b> = (0, 0, 1).</p>
+        <p data-en="For positive δ throughout these sliders, the vector n below has positive dot products with all four spins. The central square therefore has qA = qB in exact arithmetic. For tiny δ, adding a term of order δ to 1 and then subtracting cos δ loses significant digits. The second form of D avoids this cancellation." data-ja="このスライダーの範囲で δ &gt; 0 なら、下の n と各スピンの内積は正です。したがって中央の面では厳密に qA = qB です。δ が極小のとき、1 に δ 程度の量を加えてから cos δ を引くと桁落ちします。D の後の式ならこれを避けられます。">在滑块范围内，只要 δ &gt; 0，下式中的 n 与四支自旋的点积都为正，故中央格在精确运算下满足 qA = qB。δ 极小时，先把 δ 量级的小数加到 1 上再减去 cos δ，会损失有效数字。把 D 改写成等式右端的形式即可核对。</p>
+        <div class="equations">
+          <div><b>n</b> = (−sin δ / 2, −1, 1)</div>
+          <div><i>D</i><sub>abc</sub> = 1 + sin δ sin φ − cos δ</div>
+          <div>= 2 sin²(δ/2) + sin δ sin φ</div>
+        </div>
+        <p><span class="math">φ = 6°, δ = 10<sup>−13.8</sup> rad</span>　<span data-en="In double precision the direct formula can give |qA − qB| ≈ 0.001023 at these settings. This extra 04 flag is numerical. The page retains the direct calculation used in bank_geometry.py for comparison." data-ja="この設定を倍精度で直接計算すると |qA − qB| ≈ 0.001023 となることがあります。追加の 04 は丸めによるものです。比較のため判定には bank_geometry.py と同じ直接計算を使います。">取这组参数，双精度直接计算可能得到 |qA − qB| ≈ 0.001023，因舍入误差额外触发 04。为便于对照，计数仍沿用 bank_geometry.py 的直接计算式。</span></p>
+        <p data-en="03 moves c through the equator. At ε = 0 the abc spins are spaced by 120°, with D = −1/2 and T = 0." data-ja="03 では c を赤道の上下に動かします。ε = 0 で abc は 120° 間隔に並び、D = −1/2、T = 0 です。">03 让 c 穿过赤道。ε = 0 时，abc 在赤道上间隔 120°，此时 D = −1/2、T = 0。</p>
+        <p class="math"><b>a</b> = (−√3/2, −1/2, 0), &nbsp; <b>b</b> = (√3/2, −1/2, 0), &nbsp; <b>c</b> = (0, cos ε, sin ε), &nbsp; <b>d</b> = (0, 0, 1).</p>
+        <p data-en="Here T = (√3/2) sin ε and D = 1/2 − cos ε for abc. Thus the 10⁻¹⁰ tolerance in 03 corresponds to |ε| ≲ 1.15 × 10⁻¹⁰ rad. It tests an angle on a very different scale from 02, despite the same numerical tolerance." data-ja="この abc では T = (√3/2) sin ε、D = 1/2 − cos ε です。03 の閾値 10⁻¹⁰ は |ε| ≲ 1.15 × 10⁻¹⁰ rad に相当します。同じ閾値でも 02 とは角度の尺度が異なります。">本例的 abc 满足 T = (√3/2) sin ε，D = 1/2 − cos ε。因此判据 03 的容差 10⁻¹⁰ 对应 |ε| ≲ 1.15 × 10⁻¹⁰ rad。虽然容差数值与 02 相同，对应的角度范围却小了约五个数量级。</p>
+        <p data-en="04 subtracts (0, 0, h) from each vector below and normalizes each result. At h = 0 the tips form a regular tetrahedron. The cell to the right uses the same four spins in the order (b, d, a, c), so the two signed split differences cancel." data-ja="04 では下の各ベクトルから (0, 0, h) を引き、個別に規格化します。h = 0 で先端は正四面体を作ります。右隣の面では同じスピンを (b, d, a, c) の順に並べ、分割差が互いに打ち消し合うようにしています。">04 将下列四个向量分别减去 (0, 0, h) 再单位化。h = 0 时，四个端点构成正四面体。右侧相邻方格按 (b, d, a, c) 排列这四支自旋，在 h = 0 时两格的剖分差恰好抵消。</p>
+        <p class="math">(0, −√2, 1), &nbsp; (√2, 0, −1), &nbsp; (0, √2, 1), &nbsp; (−√2, 0, −1).</p>
+      </div>
+    </details>
+    <details>
+      <summary data-en="Reading the sphere and the numerical flags" data-ja="球面図と数値判定の読み方">球面图、计数与数值精度说明</summary>
+      <div class="notes">
+        <p data-en="Both views use orthographic projection. Every arrow in the lattice represents a unit spin. Its apparent length depends on the viewing angle. On the sphere, dashed arcs are on the far side and pale patches show that side through the sphere. Blue and green distinguish the two triangles, independent of sign. Read the sign from ω." data-ja="図は正射影です。格子上の矢印は単位スピンで、見かけの長さは視点で変わります。球の裏側は弧を破線、面を淡色で表示します。青と緑は三角形を区別し、符号は ω で示します。">两图都用正交投影，格点上每支箭头都是单位自旋，投影长度随视角改变。球面背面的弧用虚线，背面的区域用淡色。蓝、绿区分两个三角形，正负号读 ω 的数值。</p>
+        <p data-en="Hatching marks flagged triangles with a nonzero triple product. Exactly opposite endpoints have no preferred shortest arc. Dotted alternatives are illustrative, and no unique area is filled at a singular pair or exactly on the cut." data-ja="スカラー三重積が非零で判定に該当した面に斜線を付けます。完全な対蹠点では最短弧を選べません。点線は候補であり、対蹠点や分岐切断上で一意の面積を塗ることはしません。">对触发前三条且 T 非零的三角形，用斜纹标记示意区域。完全反向时，点线只画出两条可能的半圆。遇到严格对跖点或恰落在分支线上时，不填出唯一面积。</p>
+        <p data-en="The implementation follows the local checks in bank_geometry.py, using floating-point arithmetic with 53 significant binary digits. At very small δ, 1 − cos δ can round to zero. The sign of a computed zero can affect atan2 on the cut. Q_valid only tests whether the union is empty. Integer and phase classification tests are separate." data-ja="bank_geometry.py の局所判定を、有効桁 53 ビットの浮動小数点で実装しています。極小の δ では 1 − cos δ が丸めで 0 になり、分岐切断上の atan2 はゼロの符号にも依存します。Q_valid は和集合が空かだけを検査します。整数性や相の判定は別です。">计数按 bank_geometry.py 的局部判据实现，采用双精度浮点数。极小的 δ 会让 1 − cos δ 舍入为零。分支线上的 atan2 还可能受零的符号影响。Q_valid 只检查歧义方格并集是否为空，整数性和相分类需要另查。</p>
+      </div>
+    </details>
+  </section>
+  <footer><span data-en="Interactive reading note · 2026-12-16 · Runs offline" data-ja="インタラクティブ読書ノート · 2026-12-16 · オフライン対応">交互阅读笔记 · 2026-12-16 · 单文件离线可用</span><a href="#top" data-en="Back to top ↑" data-ja="先頭に戻る ↑">回到顶部 ↑</a></footer>
+</main>
+
+<script id="geometry">
+"use strict";
+// 与 bank_geometry.py 的 geom 相同，坐标顺序为 [x][y][自旋分量]。
+// 一个 6 × 6 周期图样，格距 1。自旋和电荷无量纲，角度用 rad，立体角用 sr。
+const L = 6, copies = (36 / L) ** 2;
+const GEO_TOL = 1e-10, SPLIT_TOL = 1e-3;
+const PI = Math.PI, rad = PI / 180;
+const triNames = ["abc", "acd", "abd", "bcd"];
+const triVertices = [[0,1,2], [0,2,3], [0,1,3], [1,2,3]];
+const counterNames = ["Q_singular_triangles", "Q_antipodal_triangles", "Q_branch_triangles",
+                      "Q_bad_plaquettes", "Q_ambiguous_plaquettes"];
+const dot = (u,v) => u[0]*v[0] + u[1]*v[1] + u[2]*v[2];
+const cross = (u,v) => [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+const norm = u => Math.sqrt(dot(u,u));
+function unit(u) {
+  const length = norm(u);
+  if (!(length > 0 && Number.isFinite(length))) throw new RangeError("Expected a finite, nonzero spin.");
+  return u.map(value => value / length);
+}
+
+function triangle(u,v,w) {
+  const uv = dot(u,v), vw = dot(v,w), wu = dot(w,u);
+  const T = dot(u, cross(v,w));
+  const D = 1 + uv + vw + wu;
+  const omega = 2 * Math.atan2(T,D); // 保留库函数原值。歧义由 flags 单独记录。
+  // 单位自旋使 |T|≤1、|D|≤4。直接按公式开方，避免某些浏览器的
+  // Math.hypot 在阈值附近做缩放时额外引入一位舍入差。
+  const R = Math.sqrt(T*T + D*D);
+  const m = 1 + Math.min(uv,vw,wu);
+  const flags = [R <= GEO_TOL, m <= GEO_TOL, D < 0 && Math.abs(T) <= GEO_TOL];
+  return {T, D, omega, R, m, flags, flagged:flags.some(Boolean)};
+}
+
+function plaquette(a,b,c,d) {
+  const spins = [a,b,c,d];
+  const tri = [triangle(a,b,c), triangle(a,c,d), triangle(a,b,d), triangle(b,c,d)];
+  const qa = (tri[0].omega + tri[1].omega) / (4*PI);
+  const qb = (tri[2].omega + tri[3].omega) / (4*PI);
+  const diff = qa - qb;
+  const bad = Math.abs(diff) > SPLIT_TOL;
+  const ambiguous = bad || tri.some(t => t.flagged);
+  const counts = [0,1,2].map(i => tri.filter(t => t.flags[i]).length);
+  counts.push(Number(bad), Number(ambiguous));
+  return {spins, tri, qa, qb, diff, bad, ambiguous, counts};
+}
+
+function analyze(spins) {
+  if (spins.length !== L || spins.some(row => row.length !== L || row.some(s => s.length !== 3)))
+    throw new RangeError("Expected a 6 × 6 × 3 spin array.");
+  const s = spins.map(row => row.map(unit));
+  const cells = Array.from({length:L}, () => []);
+  const totals = [0,0,0,0,0];
+  let sumA = 0, sumB = 0;
+  for (let x = 0; x < L; x++) {
+    for (let y = 0; y < L; y++) {
+      const xp = (x+1)%L, yp = (y+1)%L;
+      const p = plaquette(s[x][y], s[xp][y], s[xp][yp], s[x][yp]);
+      cells[x][y] = p;
+      sumA += p.qa;
+      sumB += p.qb;
+      p.counts.forEach((n,i) => totals[i] += n);
+    }
+  }
+  return {s, cells, totals, QA:copies*sumA, QB:copies*sumB, valid:totals[4] === 0};
+}
+
+// 教学构型。参数 θ、φ 的输入单位为度。δ、ε 为弧度，h 无量纲。
+function makeMotif(example, parameter, phiDegrees) {
+  const spins = Array.from({length:L}, (_,x) => Array.from({length:L}, (_,y) => {
+    const X = PI*(x-2.5)/3, Y = PI*(y-2.5)/3;
+    return unit([1.8*Math.sin(X), 1.8*Math.sin(Y), Math.cos(X)+Math.cos(Y)-0.6]);
+  }));
+  let center;
+  if (example === 0) {
+    const theta = parameter * rad;
+    const r = Math.sin(theta) / Math.SQRT2, z = Math.cos(theta);
+    center = [[-r,-r,z], [r,-r,z], [r,r,z], [-r,r,z]];
+  } else if (example === 1 || example === 2) {
+    const delta = parameter, phi = phiDegrees * rad;
+    const c = [Math.cos(delta), -Math.sin(delta)*Math.sin(phi), Math.sin(delta)*Math.cos(phi)];
+    center = [[-1,0,0], [0,-1,0], c, [0,0,1]];
+  } else if (example === 3) {
+    const epsilon = parameter, r = Math.sqrt(3)/2;
+    center = [[-r,-0.5,0], [r,-0.5,0], [0,Math.cos(epsilon),Math.sin(epsilon)], [0,0,1]];
+  } else if (example === 4) {
+    const h = parameter, r = Math.SQRT2;
+    center = [[0,-r,1-h], [r,0,-1-h], [0,r,1-h], [-r,0,-1-h]];
+    // 右邻格的逆时针序列为 (b,d,a,c)。h=0 时两格的 qA−qB 分别为 +1 和 −1。
+    spins[4][2] = unit(center[3]);
+    spins[4][3] = unit(center[0]);
+  } else throw new RangeError("Unknown example.");
+  [spins[2][2], spins[3][2], spins[3][3], spins[2][3]] = center.map(unit);
+  return spins;
+}
+</script>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const all = selector => [...document.querySelectorAll(selector)];
+const darkMode = window.matchMedia("(prefers-color-scheme:dark)");
+const state = {
+  example:0, x:2, y:2, split:0, focus:null, top:false, zoom:false, tips:false, hover:null,
+  yaw:-23, elevation:63, parameter:54, atDeltaProbe:false, phi:30, lang:"zh-CN"
+};
+let result, latticeFrame, drawFrame, sphereLayer;
+let latticeDirty=false;
+const cell = () => result.cells[state.x][state.y];
+const tr = (zh,en,ja) => state.lang === "en" ? en : state.lang === "ja" ? ja : zh;
+const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
+const mix = (a,b,q) => a.map((x,i) => x*(1-q)+b[i]*q);
+const add = (a,b) => a.map((x,i) => x+b[i]);
+const mul = (a,q) => a.map(x => x*q);
+const distance = (p,q) => Math.hypot(p[0]-q[0],p[1]-q[1]);
+const minus = v => String(v).replaceAll("-","−");
+const rgb = v => "rgb(" + v.map(c => Math.round(clamp(c,0,255))).join(",") + ")";
+const letters = "abcd";
+
+function theme() {
+  const css = getComputedStyle(document.documentElement);
+  const get = name => css.getPropertyValue("--"+name).trim();
+  // 平面和球面的填色共用同一组 CSS 色值（#RRGGBB）。
+  const fills=[get("blue-fill"),get("green-fill")];
+  return {
+    dark:darkMode.matches, ink:get("ink"), muted:get("muted"), surface:get("surface"),
+    teal:get("teal"), red:get("red"), warn:get("warn"), edges:[get("blue"),get("green")],
+    fills, rgbFills:fills.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)))
+  };
+}
+
+// 屏幕向右、向上和指向观察者的正交单位基。视角变化不参与物理计算。
+function camera(yaw,elevation) {
+  const a = yaw*rad, b = elevation*rad;
+  const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+  const right = [ca,sa,0], up = [-sa*sb,ca*sb,cb], front = [sa*cb,-ca*cb,sb];
+  return v => [dot(v,right), -dot(v,up), dot(v,front)];
+}
+
+function prepare(canvas) {
+  const box = canvas.getBoundingClientRect();
+  // 跨越响应式断点时，布局可能短暂给出零尺寸。等布局稳定后由 ResizeObserver 重画。
+  const W = Math.max(1,Math.round(box.width)), H = Math.max(1,Math.round(box.height));
+  // 静止时按 CSS 像素的 2–3 倍采样。拖动时只有球面宽高各减半，松开后恢复。
+  const stillScale=clamp(window.devicePixelRatio || 1,2,3);
+  const dpr=canvas===sphere && drag ? stillScale/2 : stillScale;
+  const w = Math.round(W*dpr), h = Math.round(H*dpr);
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(w/W,0,0,h/H,0,0);
+  ctx.clearRect(0,0,W,H);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  return {ctx,W,H,sx:w/W,sy:h/H};
+}
+function path(ctx,points,stroke,width,fill=null,closed=false) {
+  if (!points.length) return;
+  ctx.beginPath();
+  ctx.moveTo(...points[0].slice(0,2));
+  for (let i=1;i<points.length;i++) ctx.lineTo(points[i][0],points[i][1]);
+  if (closed) ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle=stroke; ctx.lineWidth=width; ctx.stroke(); }
+}
+function disk(ctx,p,r,fill,stroke=null,width=1) {
+  ctx.beginPath();
+  ctx.arc(p[0],p[1],r,0,2*PI);
+  if (fill) { ctx.fillStyle=fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle=stroke; ctx.lineWidth=width; ctx.stroke(); }
+}
+function marker(ctx,from,to,size,color) {
+  const angle = Math.atan2(to[1]-from[1], to[0]-from[0]);
+  ctx.save();
+  ctx.translate(to[0],to[1]);
+  ctx.rotate(angle);
+  path(ctx,[[0,0],[-size,.5*size],[-.78*size,0],[-size,-.5*size]],null,0,color,true);
+  ctx.restore();
+}
+function spinColor(z) {
+  const colors = [[39,94,174],[102,163,213],[158,175,172],[225,125,96],[189,54,39]];
+  const u = 2*clamp(z,-1,1)+2;
+  const i = Math.min(Math.floor(u),3);
+  return mix(colors[i], colors[i+1], u-i);
+}
+
+// 圆柱和圆锥的正交投影。长度由三维向量决定，半径以屏幕像素计。
+function spinArrow(ctx,p,q,z,depth,radius,outline,headFraction=.36) {
+  const length = distance(p,q);
+  const color = spinColor(z);
+  const edge = rgb(mul(color,.55)), light = rgb(mix(color,[255,255,255],.56));
+  const base = rgb(color);
+  ctx.save();
+  ctx.translate(p[0],p[1]);
+  ctx.rotate(Math.atan2(q[1]-p[1],q[0]-p[0]));
+  if (length < radius*1.25) {
+    disk(ctx,[0,0],radius*.86,base,edge,.8);
+    disk(ctx,[-radius*.18,-radius*.2],radius*.3,light);
+    ctx.restore();
+    return;
+  }
+  const head = length*(1-headFraction), shaft = radius*.36;
+  function material(r) {
+    const g = ctx.createLinearGradient(0,-r,0,r);
+    g.addColorStop(0,edge); g.addColorStop(.18,base); g.addColorStop(.34,light);
+    g.addColorStop(.60,base); g.addColorStop(1,edge);
+    return g;
+  }
+  if (outline) {
+    path(ctx,[[0,-shaft],[head,-shaft],[head,-radius],[length,0],[head,radius],[head,shaft],[0,shaft]],outline,2.5,outline,true);
+  }
+  const ellipse = Math.min(radius*Math.abs(depth),head*.6);
+  const cone = () => {
+    ctx.beginPath();
+    ctx.moveTo(length,0);
+    ctx.lineTo(head,-radius);
+    ctx.ellipse(head,0,Math.max(.01,ellipse),radius,0,-PI/2,PI/2,true);
+    ctx.closePath();
+    ctx.fillStyle = material(radius);
+    ctx.fill();
+    ctx.strokeStyle=edge;
+    ctx.lineWidth=.65;
+    ctx.stroke();
+  };
+  if (depth < 0) {
+    cone();
+    ctx.beginPath();
+    ctx.ellipse(head,0,Math.max(.01,ellipse),radius,0,0,2*PI);
+    ctx.fillStyle=rgb(mul(color,.73));
+    ctx.fill();
+  }
+  path(ctx,[[0,-shaft],[head,-shaft],[head,shaft],[0,shaft]],edge,.55,material(shaft),true);
+  if (depth >= 0) cone();
+  ctx.restore();
+}
+function axes(ctx,view,x,y,size,c) {
+  const vectors = [[1,0,0],[0,1,0],[0,0,1]];
+  ctx.save();
+  ctx.font = "italic 14px Georgia,serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const start = [x,y];
+  const placed=[];
+  for (let i=0;i<3;i++) {
+    const v = view(vectors[i]);
+    const end = [x+size*v[0],y+size*v[1]];
+    if (distance(start,end)<6) continue;
+    const color = i===2 ? c.teal : c.muted;
+    path(ctx,[start,end],color,1.3);
+    marker(ctx,start,end,5.5,color);
+    const s = size + 10/Math.hypot(v[0],v[1]);
+    const label=[x+s*v[0],y+s*v[1]];
+    for (const other of placed) {
+      if (distance(label,other)<15) label[0]+=label[0]<other[0] ? -11 : 11;
+    }
+    placed.push(label);
+    ctx.fillStyle=color;
+    ctx.fillText("xyz"[i],label[0],label[1]);
+  }
+  disk(ctx,start,2,c.muted);
+  ctx.restore();
+}
+
+// 文字放在顶点附近，并避让其余顶点、箭杆和已放置的标签。
+function vertexLabels(ctx,points,center,segments,r,W,H,c) {
+  const occupied = [];
+  const lineDistance = (p,[a,b]) => {
+    const x=b[0]-a[0], y=b[1]-a[1];
+    const t=clamp(((p[0]-a[0])*x+(p[1]-a[1])*y)/(x*x+y*y || 1),0,1);
+    return distance(p,[a[0]+t*x,a[1]+t*y]);
+  };
+  ctx.save();
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.font="italic 600 " + Math.round(r*1.58) + "px Georgia,serif";
+  points.forEach((p,i) => {
+    const out = Math.atan2(p[1]-center[1],p[0]-center[0]);
+    let best, minCost=Infinity;
+    for (let k=0;k<24;k++) {
+      const a=out+k*PI/12;
+      const q=[p[0]+r*1.79*Math.cos(a),p[1]+r*1.79*Math.sin(a)];
+      let cost=1.1*(1-Math.cos(a-out));
+      if (q[0]<r+1 || q[0]>W-r-1 || q[1]<r+1 || q[1]>H-r-1) cost+=1000;
+      for (const prev of occupied) cost+=Math.max(0,2.2*r-distance(q,prev))*10;
+      for (const other of points) cost+=Math.max(0,1.6*r-distance(q,other))*5;
+      for (const seg of segments) cost+=Math.max(0,1.28*r-lineDistance(q,seg))*.65;
+      if (cost<minCost) { best=q; minCost=cost; }
+    }
+    occupied.push(best);
+    disk(ctx,best,r,c.surface,c.ink,1.2);
+    ctx.fillStyle=c.ink;
+    ctx.fillText(letters[i],best[0],best[1]+.25);
+  });
+  ctx.restore();
+}
+
+function drawLattice(c) {
+  const {ctx,W,H} = prepare($("lattice"));
+  const view = state.top ? camera(0,90) : camera(-18,44);
+  const ux=view([1,0,0]), uy=view([0,1,0]);
+  const span=state.zoom?1:L;
+  const x0=state.zoom?state.x:0, y0=state.zoom?state.y:0;
+  const scale=Math.min(W/(span*(Math.abs(ux[0])+Math.abs(uy[0]))+1.7),
+                       H/(span*(Math.abs(ux[1])+Math.abs(uy[1]))+1.76));
+  const cy=H/2-(state.top || state.zoom ? 0 : .19*scale);
+  const project = (x,y) => {
+    const dx=x-x0-span/2, dy=y-y0-span/2;
+    return [W/2+scale*(dx*ux[0]+dy*uy[0]), cy+scale*(dx*ux[1]+dy*uy[1])];
+  };
+  const corners = (x,y) => [project(x,y),project(x+1,y),project(x+1,y+1),project(x,y+1)];
+  latticeFrame = {W,H,cy,scale,ux,uy};
+  const ground = [project(x0,y0),project(x0+span,y0),project(x0+span,y0+span),project(x0,y0+span)];
+  const wash = ctx.createLinearGradient(0,0,0,H);
+  wash.addColorStop(0,c.dark?"#26373d":"#f2f6f5");
+  wash.addColorStop(1,c.dark?"#31434a":"#e5edec");
+  path(ctx,ground,null,0,wash,true);
+  const gridColor = c.dark ? "#62767c" : "#a9bbbf";
+  for (let j=0;j<=span;j++) {
+    path(ctx,[project(x0+j,y0),project(x0+j,y0+span)],gridColor,.95);
+    path(ctx,[project(x0,y0+j),project(x0+span,y0+j)],gridColor,.95);
+  }
+  for (let x=x0;x<x0+span;x++) for (let y=y0;y<y0+span;y++) {
+    if (!result.cells[x][y].ambiguous || (x===state.x && y===state.y)) continue;
+    ctx.save();
+    ctx.globalAlpha=.20;
+    path(ctx,corners(x,y),null,0,c.warn,true);
+    ctx.globalAlpha=.92;
+    path(ctx,corners(x,y),c.warn,1.8,null,true);
+    ctx.restore();
+  }
+  if (state.hover && !state.zoom) path(ctx,corners(...state.hover),c.teal,2,null,true);
+  const square = corners(state.x,state.y);
+  for (let i=0;i<2;i++) {
+    const index = state.split*2+i;
+    const shape = triVertices[index].map(k => square[k]);
+    ctx.save();
+    ctx.globalAlpha = state.focus===null || state.focus===index ? .75 : .1;
+    path(ctx,shape,null,0,c.fills[i],true);
+    ctx.restore();
+  }
+  const boundary = cell().ambiguous ? c.warn : c.ink;
+  path(ctx,square,boundary,2.3,null,true);
+  // h = 1 的反向最近邻键由两个方格共享，和中央格的对角线区分开。
+  if (state.example===4 && state.parameter===1 &&
+      (!state.zoom || (state.x===3 && (state.y===2 || state.y===3)))) {
+    const bond=[project(3,3),project(4,3)];
+    path(ctx,bond,c.surface,7);
+    path(ctx,bond,c.warn,4);
+  }
+  for (let i=0;i<4;i++) {
+    const a=square[i], b=square[(i+1)%4];
+    marker(ctx,a,mix(a,b,.61),Math.min(state.zoom?11:7,scale*.18),boundary);
+  }
+  path(ctx,[square[state.split],square[state.split+2]],c.red,2.4);
+
+  // 第 7 行和列仅做边界显示，计数仍严格限于 6 × 6 个有向方格。
+  const arrows=[], sites=[];
+  for (let x=x0;x<=x0+span;x++) for (let y=y0;y<=y0+span;y++) {
+    const s = result.s[x%L][y%L], v=view(s), p=project(x,y);
+    const q = [p[0]+scale*.78*v[0],p[1]+scale*.78*v[1]];
+    const selected = (x===state.x || x===state.x+1) && (y===state.y || y===state.y+1);
+    sites.push({p,q,s,depth:v[2],selected});
+    arrows.push([p,q]);
+  }
+  sites.sort((a,b) => Number(a.selected)-Number(b.selected) || a.p[1]-b.p[1]);
+  for (const {p,q,s,depth,selected} of sites) {
+    const width = scale * (state.zoom ? .09 : selected ? .14 : .115);
+    ctx.save();
+    if (!selected) ctx.globalAlpha=.94;
+    disk(ctx,p,Math.min(6,scale*(selected ? .082 : .048)),c.ink,selected?c.surface:null,1.7);
+    spinArrow(ctx,p,q,s[2],depth,width,selected ? c.surface : null);
+    if (selected) disk(ctx,p,Math.min(5,scale*.066),c.ink,c.surface,1.1);
+    ctx.restore();
+  }
+  vertexLabels(ctx,square,project(state.x+.5,state.y+.5),arrows,clamp(scale*.195,7,state.zoom?13:10.6),W,H,c);
+  axes(ctx,view,Math.min(42,W*.113),H-25,Math.min(29,W*.071),c);
+}
+
+// 球面三角形是三条有向大圆边所界定的半球的交集。
+// 对每个屏幕像素，分别求正交视线与单位球前、后半球的交点，
+// 这样在球面边缘、跨越可见半球或旋转至背面时，填色仍沿大圆边界。
+// 立体角由上面的 atan2 公式计算，不把屏幕投影面积当作立体角。
+function paintSphere(frame,center,radius,view,c) {
+  const {ctx,sx,sy}=frame;
+  const x0 = Math.floor((center[0]-radius)*sx), y0 = Math.floor((center[1]-radius)*sy);
+  const width=Math.ceil(2*radius*sx)+2, height=Math.ceil(2*radius*sy)+2;
+  if (!sphereLayer || sphereLayer.width!==width || sphereLayer.height!==height) {
+    sphereLayer=ctx.createImageData(width,height);
+  }
+  const patches=[];
+  for (let i=0;i<2;i++) {
+    const k=2*state.split+i;
+    if (state.focus!==null && k!==state.focus) continue;
+    const t=cell().tri[k];
+    if (t.T===0) continue;
+    const [u,v,w]=triVertices[k].map(j => cell().spins[j]);
+    const planes=[cross(u,v),cross(v,w),cross(w,u)];
+    if (planes.some(n => norm(n)===0)) continue;
+    const [a,b,d]=planes.map(n => view(mul(unit(n),Math.sign(t.T))));
+    patches.push({a,b,d,fill:c.rgbFills[i],hatched:t.flagged});
+  }
+  const bg=c.dark?[56,78,91]:[237,245,248];
+  const pixels=sphereLayer.data;
+  for (let j=0;j<height;j++) {
+    const y=((j+y0+.5)/sy-center[1])/radius;
+    for (let i=0;i<width;i++) {
+      const x=((i+x0+.5)/sx-center[0])/radius;
+      const depth2=1-x*x-y*y;
+      const offset=4*(j*width+i);
+      if (depth2<0) {
+        pixels[offset+3]=0; // 复用缓冲区时清除上一次球缘的像素。
+        continue;
+      }
+      const z=Math.sqrt(depth2);
+      const light=-.35*x-.58*y+.72*z;
+      const shade=c.dark ? .64+.48*light+.22*(1-z) : .885+.157*light+.025*z;
+      let red=bg[0]*shade, green=bg[1]*shade, blue=bg[2]*shade;
+      // 先画背面再画正面。后者着色更浓。两片重叠时可用图例逐片查看。
+      for (let side=-1;side<=1;side+=2) {
+        const vz=side*z;
+        for (const {a,b,d,fill,hatched} of patches) {
+          if (a[0]*x+a[1]*y+a[2]*vz<0 ||
+              b[0]*x+b[1]*y+b[2]*vz<0 ||
+              d[0]*x+d[1]*y+d[2]*vz<0) continue;
+          let opacity=side<0 ? .23 : .72;
+          if (hatched && (i/sx+j/sy)%7<2) opacity*=.44;
+          const tint=.95+.14*light;
+          red=red*(1-opacity)+fill[0]*tint*opacity;
+          green=green*(1-opacity)+fill[1]*tint*opacity;
+          blue=blue*(1-opacity)+fill[2]*tint*opacity;
+        }
+      }
+      pixels[offset]=red; pixels[offset+1]=green; pixels[offset+2]=blue; pixels[offset+3]=255;
+    }
+  }
+  ctx.putImageData(sphereLayer,x0,y0);
+}
+
+function drawSphere(c) {
+  const frame=prepare($("sphere")), {ctx,W,H}=frame;
+  const radius=Math.min(H*.428,W*.407);
+  const center=[W*.5,H*.49];
+  const view=camera(state.yaw,state.elevation);
+  const projected = v => {
+    const q=view(v);
+    return [center[0]+radius*q[0],center[1]+radius*q[1],q[2]];
+  };
+  const p=cell(), points=p.spins.map(projected);
+  paintSphere(frame,center,radius,view,c);
+
+  function curve(samples,front,stroke,width,alpha,dashes) {
+    ctx.save();
+    ctx.globalAlpha=alpha;
+    ctx.setLineDash(dashes);
+    ctx.strokeStyle=stroke;
+    ctx.lineWidth=width;
+    ctx.beginPath();
+    let previous=null;
+    for (const q of samples) {
+      const visible=(q[2]>=0)===front;
+      if (previous && (previous[2]>=0)!==(q[2]>=0)) {
+        const f=previous[2]/(previous[2]-q[2]);
+        const edge=mix(previous,q,f);
+        if (visible) ctx.moveTo(edge[0],edge[1]);
+        else ctx.lineTo(edge[0],edge[1]);
+      }
+      if (visible) {
+        if (!previous) ctx.moveTo(q[0],q[1]);
+        else ctx.lineTo(q[0],q[1]);
+      }
+      previous=q;
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  function grid(point,equator=false) {
+    const samples=Array.from({length:145},(_,i) => projected(point(2*PI*i/144)));
+    curve(samples,false,c.ink,.75,equator?.25:.105,[2.5,4]);
+    curve(samples,true,c.ink,equator?1.25:.74,equator?.38:.225,[]);
+  }
+  for (let i=0;i<6;i++) {
+    const az=i*PI/6;
+    grid(t => [Math.cos(t)*Math.cos(az),Math.cos(t)*Math.sin(az),Math.sin(t)]);
+  }
+  for (let i=-4;i<=4;i++) {
+    const e=i*PI/10;
+    grid(t => [Math.cos(e)*Math.cos(t),Math.cos(e)*Math.sin(t),Math.sin(e)],i===0);
+  }
+  ctx.save();
+  ctx.globalAlpha=.7;
+  disk(ctx,center,radius,null,c.muted,1.1);
+  ctx.restore();
+
+  // 稳定的大圆参数化。近对跖时不使用 (1−t)u+t v 的归一化。
+  // 若恰好对跖，只以点线示范两条等长半圆，不擅自选定唯一弧。
+  const arcs=[];
+  function edge(i,j,diagonal,index) {
+    const u=p.spins[i],v=p.spins[j], n=cross(u,v);
+    const sine=norm(n), cosine=dot(u,v);
+    if (sine===0 && cosine>=0) return;
+    const undefinedArc=sine===0 && cosine<0;
+    const arcAngle=Math.atan2(sine,cosine);
+    const tangents=undefinedArc
+      ? [unit(cross(u,Math.abs(u[2])<.9?[0,0,1]:[0,1,0])),null]
+      : [cross(unit(n),u)];
+    if (undefinedArc) tangents[1]=cross(u,tangents[0]);
+    const active=diagonal || state.focus===null || state.focus===index;
+    const color=diagonal || 1+cosine<=GEO_TOL ? c.red : c.edges[index%2];
+    for (const tangent of tangents) {
+      const samples=Array.from({length:97},(_,k) => {
+        const t=arcAngle*k/96;
+        return projected(add(mul(u,Math.cos(t)),mul(tangent,Math.sin(t))));
+      });
+      arcs.push({samples,undefinedArc,active,color,diagonal});
+    }
+  }
+  const first=2*state.split;
+  for (let i=0;i<4;i++) {
+    const j=(i+1)%4;
+    const inFirst=triVertices[first].includes(i) && triVertices[first].includes(j);
+    edge(i,j,false,inFirst?first:first+1);
+  }
+  edge(state.split,state.split+2,true,first);
+
+  function drawArcs(front) {
+    for (const {samples,undefinedArc,active,color,diagonal} of arcs) {
+      const alpha=active?(front?1:.74):.26;
+      const width=(diagonal?2.6:2.9)*(front?1:.81);
+      const dash=undefinedArc?[1.5,5]:front?[]:[5,4];
+      if (active && front) curve(samples,true,c.surface,width+1.8,.67,dash);
+      curve(samples,front,color,width,alpha,dash);
+      if (!diagonal && !undefinedArc && active && (samples[51][2]>=0)===front &&
+          distance(samples[42],samples[55])>10) {
+        marker(ctx,samples[48],samples[53],clamp(radius*.07,6,10),color);
+      }
+    }
+  }
+  // 基本图样的 36 个方向。重复边界不再画一遍，选中四点在最上层标注。
+  if (state.tips) {
+    const others=[];
+    for (let x=0;x<L;x++) for (let y=0;y<L;y++) {
+      const spin=result.s[x][y];
+      if (!p.spins.includes(spin)) others.push({q:projected(spin),color:rgb(spinColor(spin[2]))});
+    }
+    others.sort((a,b)=>a.q[2]-b.q[2]);
+    const r=clamp(radius*.026,2.8,4.5);
+    for (const {q,color} of others) {
+      disk(ctx,q,r+.8,c.surface);
+      disk(ctx,q,r-.45,q[2]<0?null:color,color,1.5);
+    }
+  }
+  drawArcs(false);
+  // 虚线表示球面背侧。中心向端点的四支箭头仍在同一公共原点。
+  const order=[0,1,2,3].sort((i,j) => points[i][2]-points[j][2]);
+  for (const i of order) {
+    ctx.save();
+    ctx.globalAlpha=points[i][2]<0?.7:1;
+    spinArrow(ctx,center,points[i],p.spins[i][2],points[i][2],clamp(radius*.05,4,8),c.surface,.20);
+    ctx.restore();
+  }
+  drawArcs(true);
+  disk(ctx,center,4.6,c.ink,c.surface,1.6);
+  for (const i of order) {
+    disk(ctx,points[i],4.6,c.ink,c.surface,1.65);
+    if (points[i][2]<0) disk(ctx,points[i],2.2,c.surface);
+  }
+  const segments=points.map(q => [center,q]);
+  for (const {samples} of arcs) {
+    for (let i=0;i<96;i+=12) segments.push([samples[i],samples[i+12]]);
+  }
+  vertexLabels(ctx,points,center,segments,clamp(radius*.077,8,11.6),W,H,c);
+  axes(ctx,view,Math.min(49,W*.13),H-40,Math.min(30,W*.073),c);
+}
+function requestDraw() {
+  latticeDirty=true;
+  requestSphereDraw();
+}
+function requestSphereDraw() {
+  if (drawFrame) return;
+  drawFrame=requestAnimationFrame(() => {
+    drawFrame=null;
+    const c=theme();
+    if (latticeDirty) drawLattice(c);
+    latticeDirty=false;
+    drawSphere(c);
+  });
+}
+
+// 显示时才舍入。接近零的诊断量保留科学计数法，避免把 10⁻¹¹ 误读成 0。
+function number(x,places=5) {
+  if (x===0) return "0";
+  if (Math.abs(x)<10**(-places+1)) return minus(x.toExponential(2));
+  return minus(x.toFixed(places));
+}
+function charge(x) {
+  return Math.abs(x-Math.round(x))<1e-12 ? minus(Math.round(x)) : number(x,8);
+}
+// 两个 R 舍入到三位有效数字后都可能写成 1.00e−10，实际却落在阈值两侧。
+// 此处的比较符仅用于显示，几何判据在 triangle() 中已用原始数值计算。
+function radiusReading(R,places) {
+  if (Number(R.toExponential(2))===GEO_TOL) {
+    return {op:R>GEO_TOL?">":R<GEO_TOL?"<":"=",value:"10⁻¹⁰"};
+  }
+  return {op:"=",value:number(R,places)};
+}
+const statusText = (failed) => failed ? tr("有歧义","Ambiguous","曖昧") : tr("通过","Pass","通過");
+const flagName = i => [
+  tr("奇异","Singular","特異"),
+  tr("近反向","Antipodal","対蹠"),
+  tr("分支","Cut","分岐"),
+  tr("剖分差","Mismatch","分割差")
+][i];
+function updateEvidence(p) {
+  const negativeD=p.tri.filter(t => t.D<0);
+  const minR=radiusReading(Math.min(...p.tri.map(t=>t.R)),6);
+  const values = [
+    "min <i>R</i> "+minR.op.replace("<","&lt;")+" "+minR.value,
+    "min <i>m</i> = " + number(Math.min(...p.tri.map(t=>t.m)),6),
+    negativeD.length ? "min |<i>T</i>| (<i>D</i> &lt; 0) = " + number(Math.min(...negativeD.map(t => Math.abs(t.T))),6) :
+      tr("四个 D 均 ≥ 0","All four D ≥ 0","4 個とも D ≥ 0"),
+    "|<i>q</i><sub>A</sub> − <i>q</i><sub>B</sub>| = " + number(Math.abs(p.diff),6)
+  ];
+  all(".rule").forEach((node,i) => {
+    const hit = p.counts[i]!==0;
+    node.dataset.hit=hit;
+    const names=triNames.filter((name,k) => p.tri[k].flags[i]).join(", ");
+    const label=hit ? tr("触发","Flagged","該当") + (names ? " · "+names : "") : tr("未触发","Clear","該当なし");
+    node.querySelector(".evidence").innerHTML='<span class="math">'+values[i]+'</span><span class="status" data-hit="'+hit+'">'+label+'</span>';
+  });
+
+  // 在演示区直接显示当前判据的量，尤其区分同一对自旋的 R 与 m。
+  const probe=$("probe");
+  probe.hidden=state.example===0;
+  if (state.example===0) return;
+  const field=(name,value,hit,op="=")=>'<span class="'+(hit?"warn":"")+'">'+name+' '+op.replace("<","&lt;")+' <span class="num">'+value+'</span></span>';
+  const totals=field("<i>Q</i><sub>A</sub>",$("QA").textContent,false)+
+               field("<i>Q</i><sub>B</sub>",$("QB").textContent,false);
+  if (state.atDeltaProbe && state.x===2 && state.y===2) {
+    probe.innerHTML=p.tri.slice(0,2).map((t,i)=>{
+      const {op,value}=radiusReading(t.R,6);
+      return field("<i>R</i><sub>"+triNames[i]+"</sub>",value,t.flags[0],op);
+    }).join("")+field("min <i>m</i>",number(Math.min(...p.tri.map(t=>t.m)),5),p.counts[1]);
+  } else if (state.example<=2) {
+    probe.innerHTML=field("min <i>R</i>",minR.value,p.counts[0],minR.op)+
+        field("min <i>m</i>",number(Math.min(...p.tri.map(t=>t.m)),5),p.counts[1])+
+        (p.counts[0] ? totals : '<span class="small">'+tr("各自与 10⁻¹⁰ 比较","Compare each with 10⁻¹⁰","各々 10⁻¹⁰ と比較")+'</span>');
+  } else if (state.example===3) {
+    const t=p.tri[0];
+    probe.innerHTML=field("<i>D</i><sub>abc</sub>",number(t.D,4),t.flags[2])+
+        field("<i>T</i><sub>abc</sub>",number(t.T,5),t.flags[2])+
+        field("<i>ω</i><sub>abc</sub>",number(t.omega/PI,4)+"π"+(t.flagged?"†":""),t.flags[2])+totals;
+  } else {
+    probe.innerHTML=totals+field("Q_valid",String(result.valid),!result.valid);
+  }
+}
+function updateTables(p) {
+  $("triangles").querySelectorAll("tbody tr").forEach((row,i) => {
+    const t=p.tri[i], cols=row.querySelectorAll("td");
+    row.classList.toggle("active",state.focus===null ? Math.floor(i/2)===state.split : state.focus===i);
+    const label=row.querySelector("button");
+    label.setAttribute("aria-pressed",state.focus===i);
+    label.title=tr("在球面上查看","Show on sphere","球面で見る");
+    const fields=[t.T,t.D,t.R,t.m,t.omega];
+    fields.forEach((x,k) => {
+      cols[k].dataset.label=["T","D","R","m","ω (sr)"][k];
+      if (k===2) {
+        const {op,value}=radiusReading(x,7);
+        cols[k].textContent=op==="=" ? value : op+" "+value;
+      } else {
+        cols[k].textContent=number(x,7)+(k===4 && t.flagged?"†":"");
+      }
+      cols[k].title=x.toPrecision(17);
+    });
+    cols[5].textContent=t.flags.map((flag,k) => flag ? flagName(k) : "").filter(Boolean).join(" · ") || "—";
+    cols[5].className=t.flagged?"warn":"";
+  });
+  const coordinates=[[0,0],[1,0],[1,1],[0,1]];
+  $("spins").querySelector("tbody").innerHTML=p.spins.map((spin,i) => {
+    const [dx,dy]=coordinates[i];
+    const xy="("+((state.x+dx)%L)+", "+((state.y+dy)%L)+")";
+    const parts=spin.map((x,k) => '<td data-component="S'+"xyz"[k]+'" title="'+x.toPrecision(16)+'">'+number(x,9)+'</td>').join("");
+    return "<tr><th><i>"+letters[i]+"</i></th><td>"+xy+"</td>"+parts+"</tr>";
+  }).join("");
+  $("totals").querySelector("tbody").innerHTML=counterNames.map((name,i) =>
+    '<tr data-hit="'+(result.totals[i]>0)+'"><th scope="row"><code>'+name+'</code></th><td>'+p.counts[i]+'</td><td>'+
+     result.totals[i]+'</td><td>'+result.totals[i]*copies+'</td></tr>'
+  ).join("");
+}
+
+// 只改对角线，不改任何自旋。对一个实际方格，Q 只增加 qB−qA 一次。
+// 若 36 份图样全部同步更换同一位置，才乘 copies。此处不改变正式的 A/B 计数。
+function updateMixedCharges() {
+  const panel=$("mixed");
+  panel.hidden=!(state.example===4 && state.parameter<1 && result.totals[3]===2);
+  $("mixed-link").hidden=panel.hidden;
+  const rows=$("mixed-rows");
+  rows.replaceChildren();
+  if (panel.hidden) return;
+  for (const x of [2,3]) {
+    const {qa,qb}=result.cells[x][2];
+    const change=qb-qa;
+    const single=result.QA+change;
+    const repeated=result.QA+copies*change;
+    const row=rows.insertRow();
+    row.innerHTML='<th scope="row">('+x+', 2)</th><td>'+charge(single)+'</td><td>'+charge(repeated)+'</td>';
+  }
+}
+
+function updateMap() {
+  for (const node of $("map").querySelectorAll("button")) {
+    const x=Number(node.dataset.x), y=Number(node.dataset.y), p=result.cells[x][y];
+    const position="("+x+", "+y+")";
+    node.setAttribute("aria-pressed",x===state.x && y===state.y);
+    node.dataset.hit=p.ambiguous;
+    const sign=p.diff>0?"+":"";
+    const nearInt=Math.abs(Math.abs(p.diff)-1)<1e-7;
+    node.textContent=p.bad ? (nearInt ? sign+minus(Math.round(p.diff)) : "Δ") : p.ambiguous ? "!" : "·";
+    node.title=position+"  qA − qB = "+number(p.diff,6)+" · "+statusText(p.ambiguous);
+    node.setAttribute("aria-label",node.title);
+  }
+  const cells=result.cells.flat();
+  const affectedA=cells.some(p=>p.tri[0].flagged || p.tri[1].flagged);
+  const affectedB=cells.some(p=>p.tri[2].flagged || p.tri[3].flagged);
+  $("QA").textContent=charge(result.QA)+(affectedA?"†":"");
+  $("QB").textContent=charge(result.QB)+(affectedB?"†":"");
+  $("valid").textContent="Q_valid = "+result.valid;
+  $("valid").dataset.hit=!result.valid;
+  const count=result.totals[4]*copies;
+  let note;
+  if (state.example===4 && state.parameter===1) {
+    note=tr("h = 1 时，每份图样有 6 个三角形同时触发 01、02。它们分布在 3 个方格上，这 3 格也都触发了 04。并集只计 3 格，重建后共 108 格。带 † 的两个总和不能当作拓扑荷。",
+            "At h = 1, six triangles per motif trigger both 01 and 02. The same three squares also trigger 04. Their union has three members per motif, or 108 in all. The two sums marked † have no unique interpretation as charges.",
+            "h = 1 では基本パターンごとに 6 三角形が 01 と 02 に同時に該当します。それらを含む 3 面は 04 にも該当します。和集合は 3 面で、繰り返すと計 108 面です。† の付いた 2 つの和を電荷として確定できません。");
+  } else if (state.example===4 && state.parameter>1 && result.valid) {
+    note=tr("此时两种总荷都是 0，且每个方格都通过了检查。退回 h = 0.99，两种总荷也相等，但那时有 72 个歧义方格。总荷相等这一点无法区分这两种情况。",
+            "Both totals are zero and each square passes. At h = 0.99 the totals also agree, yet 72 squares are ambiguous. Equality of the totals alone cannot distinguish these cases.",
+            "総電荷はどちらも 0 で、すべての面が判定を通過します。h = 0.99 でも総電荷は一致しますが、72 面が曖昧です。総電荷の一致だけでは両者を区別できません。");
+  } else if (result.valid) {
+    note=tr("没有方格触发这四条判据。Q_valid 只表示局部歧义的并集为空，判断磁胞荷是否为整数仍需另做检查。",
+            "No cell triggered any check. Q_valid means only that the union is empty. Integrality of the magnetic-cell charge is a separate test.",
+            "4 条件に該当する面はありません。Q_valid は和集合が空であることだけを示し、磁気単位胞の電荷が整数かどうかは別に調べます。");
+  } else if (state.example===4 && state.parameter<1) {
+    note=tr("全 A 和全 B 都得到 36。(2, 2) 的 +1 与 (3, 2) 的 −1 在总和中抵消，在并集中各算一格，重建后共 72 格。不指定剖分时，这组离散自旋不能唯一确定总荷。",
+            "Uniform A and uniform B both give 36. The +1 at (2, 2) cancels the −1 at (3, 2) in the sum, yet both count in the union, giving 72 ambiguous squares. The spins alone do not fix a unique charge.",
+            "全 A と全 B の総電荷はともに 36 です。(2, 2) の +1 と (3, 2) の −1 は和では相殺されますが、和集合では両方を数えるので計 72 面が曖昧です。分割を指定しないと総電荷は一意に決まりません。");
+  } else {
+    note=tr("重建格子有 "+count+" 个歧义方格。即使总荷接近整数或彼此相等，这组结果也没有通过局部检查。",
+            "The reconstructed lattice has "+count+" ambiguous squares. Equal or nearly integral totals cannot override a failed local check.",
+            "再構成した格子で "+count+" 面が曖昧です。総電荷が整数に近くても、互いに一致しても、局所判定は通過しません。");
+    if (affectedA || affectedB) {
+      note+=tr("† 标出受三角形歧义影响的数值。"," A dagger (†) marks a value affected by a flagged triangle.","† は三角形の曖昧さを含む数値です。");
+    }
+  }
+  $("global-message").textContent=note;
+  updateMixedCharges();
+}
+
+function explain(p) {
+  const hits=p.counts.slice(0,4).map((n,i)=>n?"0"+(i+1):"").filter(Boolean);
+  const isCenter=state.x===2 && state.y===2;
+  const isRight=state.example===4 && state.x===3 && state.y===2;
+  const isUpper=state.example===4 && state.x===3 && state.y===3 && state.parameter===1;
+  let text;
+  if (!isCenter && !isRight && !isUpper) {
+    text=tr("坐标取左下角 a。滑块改变中央示例，当前读数对应你选中的方格。点击当前示例可回到中心。",
+            "Coordinates refer to the lower-left corner a. The slider modifies the central example. The readings follow your selection. Click the preset again to return to the center.",
+            "座標は左下の a です。スライダーは中央の例を変更し、数値は選択した面を示します。例をもう一度押すと中央に戻ります。");
+  } else if (state.example===0) {
+    text=tr("调大 θ，四支自旋逐渐分开，球面面积随之增大。切换 A、B 可看到分界弧改变，两片的有向面积之和保持不变。",
+            "Increase θ to spread the four spins and enlarge the patch. Switch between A and B. The dividing arc moves while the sum of the signed areas stays the same.",
+            "θ を大きくすると 4 本のスピンが開き、球面積が増えます。A と B を切り替えると境界の弧が変わり、有向面積の和は同じです。");
+  } else if (state.example<=2) {
+    if (state.parameter===0) {
+      text=tr("a 与 c 完全反向。含 ac 的两个三角形都有 T = D = 0。剖分 A 中的点线示意两条可能的半圆。† 是原始计算值，面积没有唯一定义。",
+              "Spins a and c are exactly opposite. Both triangles containing ac have T = D = 0. The dotted semicircles in A are two possible paths. † marks raw outputs without a unique area.",
+              "a と c は正反対です。ac を含む 2 三角形で T = D = 0 となります。分割 A の点線は半円の候補です。† の数値から一意の面積は決まりません。");
+    } else if (state.atDeltaProbe) {
+      const n=p.counts[0];
+      text=tr("δ 正好取 10⁻¹⁰ rad，两个 R 都非常接近阈值。按当前双精度读数，触发 01 的三角形有 "+n+" 个，触发 02 的有 2 个。改变 φ 可观察末位舍入如何改变 01 计数。并集始终只计这一格。",
+              "At δ = 10⁻¹⁰ rad both R values are near the threshold. The current number of triangles flagged by 01 is "+n+". Both trigger 02. Vary φ to see how rounding can change the first count. The union still counts just one square.",
+              "δ = 10⁻¹⁰ rad ではどちらの R も閾値に近く、倍精度の計算で 01 に該当する三角形は "+n+" 個、02 は 2 個です。φ を変えると丸めで 01 の個数が変わる様子を確認できます。和集合では常に 1 面です。");
+    } else if (p.counts[0] && p.bad) {
+      text=tr("δ 仍为正。这组自旋在精确运算下满足 qA = qB，近反向使 D 的舍入误差被放大，算出的差却超过 10⁻³，额外触发了 04。这里的 Δ 不能解释为相差一个球面。† 仅供诊断。",
+              "Here δ is positive and the exact values satisfy qA = qB. Near opposition, rounding in D is amplified enough to push the computed difference above 10⁻³ and trigger 04. This Δ does not represent a whole sphere. † marks diagnostic values.",
+              "δ は正で、厳密には qA = qB です。ほぼ反平行なため D の丸め誤差が増幅し、計算上の差が 10⁻³ を超えて 04 にも該当します。この Δ は球面 1 個分の差を意味しません。† は診断用の値です。");
+    } else if (p.counts[0]) {
+      text=tr("ac 近反向，(D, T) 靠近原点。此例中 δ > 0 时，精确的两种总荷都是 36。若看到 QA 略偏离 36，原因是舍入误差被放大。01 与 02 重叠时，方格只计一次。† 仅供诊断。",
+              "Spins a and c are nearly antipodal and (D, T) is near the origin. For positive δ both exact totals are 36. Any visible drift in QA comes from amplified rounding. Flags 01 and 02 count this square only once in the union. † marks diagnostic values.",
+              "ac がほぼ反平行で (D, T) が原点に近づきます。δ > 0 では厳密な総電荷はともに 36 です。QA のずれは丸め誤差の増幅によります。01 と 02 が重なっても和集合では 1 面です。† は診断用の値です。");
+    } else if (p.counts[1]) {
+      text=tr("R 已超过奇异阈值，ac 仍近反向。选 A 并改变 φ，c 的位置几乎不动，连接 a 和 c 的红弧却明显转动。† 标出不可靠的值。",
+              "R is above the singularity threshold, yet ac remains nearly antipodal. Choose A and vary φ. Point c barely moves, but the red arc swings around. † marks unreliable values.",
+              "R は特異点の閾値を超えましたが、ac はほぼ反平行です。A で φ を変えると、c がほとんど動かなくても赤い弧は大きく回転します。† は不確かな値です。");
+    } else {
+      text=tr("增大 δ 后，a 与 c 已离开近反向阈值。把 δ 调回 10⁻⁵ rad 附近，再缓慢减小，比较前两条判据触发的先后。",
+              "The pair is now outside the antipodal tolerance. Move δ back towards 10⁻⁵ rad, then reduce it further to compare the two thresholds.",
+              "対蹠の閾値を外れました。δ を 10⁻⁵ rad 付近に戻してさらに減らし、最初の 2 条件が成立する順序を確かめてください。");
+    }
+  } else if (state.example===3) {
+    // 用当前三角形的掩码判定是否在容差带内，不能只看 ε 的正负。
+    const onCut=p.tri[0].flags[2];
+    if (state.parameter===0) {
+      text=tr("abc 的 T = 0、D = −1/2，球面边界恰好是赤道。两个半球同样可选，† 标出的函数值无法确定唯一面积。选 A，比较 ±10⁻¹¹ rad 两侧的 ω。",
+              "For abc, T = 0 and D = −1/2. The boundary is the equator, so either hemisphere is possible. The value marked † cannot select a unique area. Choose A and compare ω at ±10⁻¹¹ rad.",
+              "abc は T = 0、D = −1/2 で境界は赤道です。どちらの半球も選べるため、† の値では面積が一意に決まりません。A で ±10⁻¹¹ rad の ω を比べてください。");
+    } else if (p.bad) {
+      text=tr("ε < 0，球心进入四面体，中央格的 qA − qB = −1。于是 QA = 0、QB = 36。",
+              "For ε < 0, the sphere center lies inside the tetrahedron. The central square has qA − qB = −1, giving QA = 0 and QB = 36.",
+              "ε < 0 では球の中心が四面体の内部にあり、中央の面で qA − qB = −1 となるため、QA = 0、QB = 36 です。");
+      text+=onCut ?
+        tr("abc 仍在分支容差内，03 与 04 同时触发。† 标出受分支影响的值。",
+           " Triangle abc is still within the branch tolerance. Both 03 and 04 fire. † marks affected values.",
+           "abc は分岐の許容域内にあるため 03 と 04 の両方に該当し、影響を受ける値に † が付きます。") :
+        tr("abc 已离开分支容差范围，只触发 04。选 −10⁻¹¹ rad 可看到两条判据重叠。",
+           " Triangle abc is outside the branch tolerance. Only 04 fires. Try −10⁻¹¹ rad to see both flags.",
+           "abc は分岐の許容域を外れ、04 のみに該当します。−10⁻¹¹ rad で両方の条件を確認できます。");
+    } else if (onCut) {
+      text=tr("ε > 0，两种总荷同为 36，但 abc 仍在分支容差内。† 提醒此值不稳定。选 A，在 ±10⁻¹¹ rad 间切换，ω 从接近 +2π 跳到接近 −2π，qA 改变约 1。",
+              "For ε > 0 both totals are 36, but abc is still within the branch tolerance. † marks unstable values. Choose A and switch between ±10⁻¹¹ rad. The jump from nearly +2π to −2π changes qA by about 1.",
+              "ε > 0 では両方の総電荷が 36 でも、abc は分岐の許容域内です。† は不安定な値を示します。A で ±10⁻¹¹ rad を切り替えると ω は +2π 付近から −2π 付近に跳び、qA が約 1 変わります。");
+    } else {
+      text=tr("ε > 0，球心在四面体外，abc 已离开分支容差范围。两种总荷都是 36。切换到 −10⁻⁹ rad，观察 04 如何单独触发。",
+              "For ε > 0 the sphere center is outside the tetrahedron and abc is clear of the cut. Both totals are 36. Switch to −10⁻⁹ rad to trigger only 04.",
+              "ε > 0 で球の中心は四面体の外にあり、abc も分岐の許容域外です。総電荷はともに 36 です。−10⁻⁹ rad では 04 だけに該当します。");
+    }
+  } else if (state.parameter<1) {
+    text=tr("h < 1，球心在四面体内。(2, 2) 和 (3, 2) 两格的 qA − qB 分别为 +1、−1，相加抵消，两个总荷都等于 36。试选 h = 1，观察第三个歧义方格出现在哪里。",
+            "For h < 1 the sphere center is inside the tetrahedron. The +1 at (2, 2) cancels the −1 at (3, 2), so both totals are 36. Set h = 1 and locate the third ambiguous square.",
+            "h < 1 では球の中心が四面体の内部にあります。(2, 2) の +1 と (3, 2) の −1 が相殺し、総電荷はともに 36 です。h = 1 で 3 枚目の曖昧な面を探してください。");
+  } else if (state.parameter===1) {
+    text=tr("中央格的 a、c 完全反向。(4, 3) 又复用了 a，所以最近邻键 (3, 3)–(4, 3) 也反向。中央格 (2, 2) 和这条键两侧的 (3, 2)、(3, 3) 都有歧义。† 仅供诊断。",
+            "The central spins a and c are antipodal. Site (4, 3) reuses a, so the bond (3, 3)–(4, 3) also joins antipodes. The central square (2, 2) and both neighbors of that bond, (3, 2) and (3, 3), are ambiguous. † marks raw values.",
+            "中央の a と c は正反対です。(4, 3) に a を再び置いたので、最近接の (3, 3)–(4, 3) も反平行です。中央 (2, 2) とこの辺を共有する (3, 2)、(3, 3) が曖昧です。† は診断用です。");
+  } else {
+    text=tr("h > 1，中央格的四支自旋都指向南半球。全格通过检查，QA = QB = 0。比较 h = 0.99 与 1.01，两种剖分的总和都从 36 变为 0，中间经过了反向键。",
+            "For h > 1 all four central tips lie in the southern hemisphere. Every square passes and QA = QB = 0. From h = 0.99 to 1.01 both sums change from 36 to 0 through an antipodal bond.",
+            "h > 1 で中央の 4 点はすべて南半球に入り、全格子で判定を通過して QA = QB = 0 になります。h = 0.99 から 1.01 の間に反平行な辺を経て、両方の和が 36 から 0 に変わります。");
+  }
+  $("verdict").dataset.hit=p.ambiguous;
+  $("example-title").textContent=hits.length?tr("触发 ","Flags ","該当 ")+hits.join(" · "):
+    tr("本格四项均通过","This square passes all four checks","この面は 4 条件を通過");
+  $("message").textContent=text;
+}
+
+function updateReadings() {
+  const p=cell(), xy="("+state.x+", "+state.y+")";
+  $("xy").textContent="a = "+xy;
+  $("detail-xy").textContent=xy;
+  const flaggedA=p.tri[0].flagged || p.tri[1].flagged;
+  const flaggedB=p.tri[2].flagged || p.tri[3].flagged;
+  $("qa").textContent=number(p.qa,5)+(flaggedA?"†":"");
+  $("qb").textContent=number(p.qb,5)+(flaggedB?"†":"");
+  $("diff").textContent=(Math.abs(p.diff)<1e-14 && p.diff!==0 ? "<1e−14" : number(Math.abs(p.diff),5))+(flaggedA || flaggedB ? "†":"");
+  $("local").textContent=statusText(p.ambiguous);
+  $("local").dataset.hit=p.ambiguous;
+  $("view-name").textContent=state.top ? tr("斜视","Oblique","斜め") : tr("俯视","Top view","真上");
+  $("view").setAttribute("aria-pressed",state.top);
+  $("all-tips").setAttribute("aria-pressed",state.tips);
+  $("sphere-help").textContent=state.tips ?
+    tr("显示 36 支自旋的端点。空心点在背面，方向相同的点重合。","All 36 tips. Hollow points are on the far side. Equal directions overlap.","36 本の端点を表示。白抜きは裏側で、同じ方向の点は重なります。") :
+    tr("拖动或用方向键旋转球面。点击上方立体角可单独查看。","Drag or use arrow keys to rotate. Click an angle to isolate it.","ドラッグか矢印キーで回転。立体角を押すとその面だけを表示します。");
+  $("zoom-name").textContent=state.zoom ? tr("全格","All cells","全体") : tr("放大","Zoom","拡大");
+  $("zoom").setAttribute("aria-pressed",state.zoom);
+  $("scope").textContent=state.zoom ? tr("选中方格","Selected cell","選択中の面") : tr("6 × 6 周期图样","6 × 6 periodic motif","6 × 6 周期パターン");
+  $("lattice-help").textContent=state.zoom ?
+    tr("用方向键切换方格，点击图像返回全格。","Use the arrow keys to move. Click the image to zoom out.","矢印キーで移動。図をクリックすると全体に戻ります。") :
+    tr("点击方格或用方向键选择。上边和右边重复显示周期格点。","Click a cell or use the arrow keys. The last row and column repeat.","クリックまたは矢印キーで選択。上端と右端は周期境界の複製です。");
+  all("[data-case]").forEach(b => b.setAttribute("aria-pressed",Number(b.dataset.case)===state.example));
+  all("[data-split]").forEach(b => b.setAttribute("aria-pressed",Number(b.dataset.split)===state.split));
+  const shown=[];
+  all(".legend-button").forEach((button,i) => {
+    const k=2*state.split+i, t=p.tri[k];
+    const value=number(t.omega,4)+(t.flagged?"†":"");
+    button.innerHTML='<span class="math"><i>ω</i><sub>'+triNames[k]+'</sub></span><span class="num">'+value+'</span> sr';
+    button.setAttribute("aria-pressed",state.focus===k);
+    button.title=state.focus===k ? tr("显示两片","Show both triangles","両方表示") :
+      tr("只看 ","Isolate ","単独表示 ")+triNames[k];
+    if (state.focus===null || state.focus===k) shown.push(triNames[k]+" "+value+" sr");
+  });
+  $("lattice").setAttribute("aria-label",tr("周期正方晶格，选中方格 ","Periodic square lattice. Selected cell ","周期正方格子、選択中の面 ")+xy);
+  $("sphere").setAttribute("aria-label",tr("单位球面上的有向立体角 ","Oriented solid angles on the unit sphere ","単位球面の有向立体角 ")+shown.join(", "));
+  updateTables(p);
+  updateMap();
+  updateEvidence(p);
+  explain(p);
+  requestDraw();
+}
+
+function sliderLabel() {
+  const names=[
+    tr("中央四支自旋的极角 θ","Central polar angle θ","中央 4 本の極角 θ"),
+    tr("距完全反向的偏差 δ","Deviation from antipodes δ","反平行からのずれ δ"),
+    tr("距完全反向的偏差 δ","Deviation from antipodes δ","反平行からのずれ δ"),
+    tr("c 偏离赤道的角度 ε","Latitude of spin c, ε","c の赤道からの角度 ε"),
+    tr("向下的偏置 h","Downward offset h","下向きの変位 h")
+  ];
+  $("parameter-label").textContent=names[state.example];
+  const v=state.parameter;
+  const text=state.example===0 ? v+"°" : state.example===4 ? v.toFixed(2) :
+    (v===0?"0":minus(v.toExponential(2)))+" rad";
+  $("value").textContent=text;
+  $("parameter").setAttribute("aria-valuetext",text);
+  $("az-value").textContent=state.phi+"°";
+  $("stops").hidden=state.example===0;
+  for (const button of all("#stops button")) {
+    button.hidden=!button.dataset.for.includes(String(state.example));
+    const selected=button.id==="zero" ? v===0 :
+      Number($("parameter").value)===Number(button.dataset.position) &&
+      (button.id!=="roundoff" || state.phi===6);
+    button.setAttribute("aria-pressed",!button.hidden && selected);
+  }
+}
+function calculate() {
+  const t=$("parameter").valueAsNumber;
+  const usesDelta=state.example===1 || state.example===2;
+  // 以滑块的指数档位识别 δ = 10⁻¹⁰ rad。单列该输入，避免幂函数末位差异影响演示。
+  // 这只决定输入和探针显示，01 是否触发仍按每个三角形实际算出的 R 判断。
+  state.atDeltaProbe=usesDelta && t===-10;
+  if (usesDelta) {
+    if (t===-14) state.parameter=0;
+    else if (state.atDeltaProbe) state.parameter=1e-10;
+    else state.parameter=10**t;
+  } else if (state.example===3) {
+    // ε = 0 两侧对称的对数刻度。
+    state.parameter=t===0?0:Math.sign(t)*10**(Math.abs(t)-14);
+  } else state.parameter=t;
+  state.phi=Number($("azimuth").value);
+  result=analyze(makeMotif(state.example,state.parameter,state.phi));
+  sliderLabel();
+  updateReadings();
+}
+function resetView() {
+  const views=[[-23,63],[-21,39],[-21,39],[-17,38],[-27,42]];
+  [state.yaw,state.elevation]=views[state.example];
+  requestSphereDraw();
+}
+function chooseExample(n) {
+  state.example=n;
+  state.x=2; state.y=2; state.split=0; state.focus=null; state.hover=null;
+  const slider=$("parameter");
+  const settings=[[6,85,1,54],[-14,-1,.1,-11],[-14,-1,.1,-5],[-13.6,13.6,.1,3],[0,2,.01,0]];
+  const [min,max,step,value]=settings[n];
+  slider.min=min; slider.max=max; slider.step=step; slider.value=value;
+  $("azimuth").value=30;
+  $("arc-controls").hidden=n!==1 && n!==2;
+  resetView();
+  calculate();
+}
+function selectCell(x,y) {
+  state.x=(x+L)%L;
+  state.y=(y+L)%L;
+  state.hover=null;
+  state.focus=null;
+  updateReadings();
+}
+function focusTriangle(index) {
+  state.split=Math.floor(index/2);
+  state.focus=state.focus===index ? null : index;
+  updateReadings();
+}
+function revealLab() {
+  $("lab").scrollIntoView({block:"start"});
+}
+function makeTables() {
+  const table=$("triangles").querySelector("tbody");
+  triNames.forEach((name,i) => {
+    const row=table.insertRow();
+    row.innerHTML='<th scope="row"><button>'+(i<2?"A":"B")+" · "+name+'</button></th>'+"<td></td>".repeat(6);
+    row.querySelector("button").addEventListener("click",()=>{focusTriangle(i); revealLab();});
+  });
+  const map=$("map");
+  for (let y=L-1;y>=0;y--) {
+    const axis=document.createElement("span");
+    axis.textContent=y;
+    map.append(axis);
+    for (let x=0;x<L;x++) {
+      const button=document.createElement("button");
+      button.dataset.x=x; button.dataset.y=y;
+      button.addEventListener("click",()=>{selectCell(x,y); revealLab();});
+      map.append(button);
+    }
+  }
+  for (const label of ["y∖x",0,1,2,3,4,5]) {
+    const axis=document.createElement("span");
+    axis.textContent=label;
+    map.append(axis);
+  }
+}
+function pickCell(event) {
+  if (!latticeFrame || state.zoom) return null;
+  const {W,H,cy,scale,ux,uy}=latticeFrame;
+  const box=$("lattice").getBoundingClientRect();
+  const dx=((event.clientX-box.left)/box.width-.5)*W/scale;
+  const dy=((event.clientY-box.top)/box.height*H-cy)/scale;
+  const det=ux[0]*uy[1]-uy[0]*ux[1];
+  const x=Math.floor(L/2+(dx*uy[1]-dy*uy[0])/det);
+  const y=Math.floor(L/2+(dy*ux[0]-dx*ux[1])/det);
+  return (x<0 || x>=L || y<0 || y>=L) ? null : [x,y];
+}
+const lattice=$("lattice"), sphere=$("sphere");
+lattice.addEventListener("click",event=>{
+  if (state.zoom) { state.zoom=false; updateReadings(); return; }
+  const xy=pickCell(event);
+  if (xy) selectCell(...xy);
+});
+lattice.addEventListener("pointermove",event=>{
+  if (event.pointerType==="touch") return;
+  const xy=pickCell(event);
+  if (String(xy)===String(state.hover)) return;
+  state.hover=xy;
+  drawLattice(theme());
+});
+lattice.addEventListener("pointerleave",()=>{
+  state.hover=null;
+  drawLattice(theme());
+});
+const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
+lattice.addEventListener("keydown",event=>{
+  const delta=arrows[event.key];
+  if (!delta) return;
+  event.preventDefault();
+  selectCell(state.x+delta[0],state.y+delta[1]);
+});
+
+let drag=null;
+sphere.addEventListener("pointerdown",event=>{
+  if (drag || event.button!==0) return;
+  sphere.setPointerCapture(event.pointerId);
+  drag={x:event.clientX,y:event.clientY,yaw:state.yaw,elevation:state.elevation,id:event.pointerId};
+});
+sphere.addEventListener("pointermove",event=>{
+  if (!drag || drag.id!==event.pointerId) return;
+  const degreesPerPixel=155/sphere.clientHeight;
+  state.yaw=drag.yaw-degreesPerPixel*(event.clientX-drag.x);
+  state.elevation=clamp(drag.elevation+degreesPerPixel*(event.clientY-drag.y),-90,90);
+  requestSphereDraw();
+});
+for (const type of ["pointerup","pointercancel","lostpointercapture"]) {
+  sphere.addEventListener(type,event=>{
+    if (!drag || drag.id!==event.pointerId) return;
+    drag=null;
+    requestSphereDraw();
+  });
+}
+sphere.addEventListener("keydown",event=>{
+  if (event.key==="Home") { resetView(); return; }
+  const delta=arrows[event.key];
+  if (!delta) return;
+  event.preventDefault();
+  state.yaw-=delta[0]*8;
+  state.elevation=clamp(state.elevation-delta[1]*8,-90,90);
+  requestSphereDraw();
+});
+all("[data-case]").forEach(b=>b.addEventListener("click",()=>chooseExample(Number(b.dataset.case))));
+all("[data-demo]").forEach(b=>b.addEventListener("click",()=>{
+  chooseExample(Number(b.dataset.demo));
+  revealLab();
+}));
+all("[data-split]").forEach(b=>b.addEventListener("click",()=>{
+  state.split=Number(b.dataset.split);
+  state.focus=null;
+  updateReadings();
+}));
+all(".legend-button").forEach((b,i)=>b.addEventListener("click",()=>focusTriangle(2*state.split+i)));
+$("view").addEventListener("click",()=>{state.top=!state.top; updateReadings();});
+$("all-tips").addEventListener("click",()=>{state.tips=!state.tips; updateReadings();});
+$("zoom").addEventListener("click",()=>{state.zoom=!state.zoom; state.hover=null; updateReadings();});
+$("recenter").addEventListener("click",resetView);
+$("escape").addEventListener("click",()=>chooseExample(state.example));
+$("parameter").addEventListener("input",calculate);
+$("azimuth").addEventListener("input",calculate);
+for (const button of all("#stops button")) {
+  button.addEventListener("click",()=>{
+    if (button.id==="roundoff") $("azimuth").value=6;
+    const zeroDelta=button.id==="zero" && (state.example===1 || state.example===2);
+    $("parameter").value=zeroDelta ? -14 : button.dataset.position;
+    calculate();
+  });
+}
+
+const translated=all("[data-en]");
+translated.forEach(el=>el.dataset.zh=el.textContent);
+function applyLanguage(lang,persist=false) {
+  state.lang=["zh-CN","en","ja"].includes(lang) ? lang : "zh-CN";
+  document.documentElement.lang=state.lang;
+  $("language").value=state.lang;
+  translated.forEach(el=>el.textContent=tr(el.dataset.zh,el.dataset.en,el.dataset.ja));
+  document.title=document.querySelector("h1").textContent+" · LLM for Fun";
+  document.querySelector(".examples").setAttribute("aria-label",tr("示例构型","Example textures","配置例"));
+  if (persist) {
+    try {localStorage.setItem("solid-angle-language",state.lang);} catch {}
+    try {
+      const url=new URL(location.href);
+      url.searchParams.set("lang",state.lang);
+      history.replaceState(null,"",url);
+    } catch {}
+  }
+  if (result) { sliderLabel(); updateReadings(); }
+}
+$("language").addEventListener("change",event=>applyLanguage(event.target.value,true));
+let saved="zh-CN";
+try { saved=localStorage.getItem("solid-angle-language") || saved; } catch {}
+applyLanguage(new URLSearchParams(location.search).get("lang") || saved);
+makeTables();
+chooseExample(0);
+new ResizeObserver(requestDraw).observe(document.querySelector(".views"));
+darkMode.addEventListener("change",requestDraw);
+window.addEventListener("resize",requestDraw);
+</script>
+</body>
+</html>

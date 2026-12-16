@@ -33,3 +33,20 @@
       label: 中文
     - code: ja
       label: 日本語
+
+- title: "Spin Solid Angles and Lattice Topological Charge"
+  url: /llm-for-fun/solid-angle/
+  category: Physics
+  date: 2026-12-16
+  description: "Can two triangulations give the same total charge but disagree on individual squares? Pick a square on the spin lattice, trace its solid angles on the unit sphere, and see how local differences cancel."
+  features:
+    - Interactive spin lattice
+    - Rotatable unit sphere
+    - Four local charge checks
+  languages:
+    - code: en
+      label: English
+    - code: zh-CN
+      label: 中文
+    - code: ja
+      label: 日本語
